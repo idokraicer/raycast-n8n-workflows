@@ -19,12 +19,16 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onTogglePin,
   onVisit,
   onRefresh,
+  focusedFolderName,
+  onUnfocusFolder,
 }: {
   workflow: WorkflowRow;
   isPinned: boolean;
   onTogglePin: () => void;
   onVisit: () => void;
   onRefresh: () => void;
+  focusedFolderName?: string;
+  onUnfocusFolder?: () => void;
 }) {
   const webhook = workflow.webhooks[0];
 
@@ -38,44 +42,38 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   if (isPinned) {
     accessories.push({ icon: { source: Icon.Star, tintColor: Color.Yellow } });
   }
+  if (workflow.folderName) {
+    accessories.push({
+      icon: { source: Icon.Folder, tintColor: Color.Blue },
+      tooltip: workflow.folderName,
+    });
+  }
   for (const tag of workflow.tags.slice(0, 3)) {
     accessories.push({ tag });
   }
   if (workflow.isArchived) {
-    accessories.push({
-      tag: { value: "Archived", color: Color.SecondaryText },
-    });
+    accessories.push({ tag: { value: "Archived", color: Color.SecondaryText } });
   }
 
   async function copyWebhookUrl() {
     if (!webhook) {
-      await showToast({
-        style: Toast.Style.Failure,
-        title: "This workflow has no webhook",
-      });
+      await showToast({ style: Toast.Style.Failure, title: "This workflow has no webhook" });
       return;
     }
     await Clipboard.copy(webhook.productionUrl);
-    await showToast({
-      style: Toast.Style.Success,
-      title: "Webhook URL copied",
-    });
+    await showToast({ style: Toast.Style.Success, title: "Webhook URL copied" });
   }
 
   return (
     <List.Item
       title={workflow.name || "(untitled workflow)"}
-      subtitle={workflow.id}
+      subtitle={workflow.folderName ?? workflow.id}
       keywords={webhook ? [webhook.path] : undefined}
       icon={statusIcon}
       accessories={accessories}
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser
-            title="Open in N8n"
-            url={workflow.url}
-            onOpen={onVisit}
-          />
+          <Action.OpenInBrowser title="Open in N8n" url={workflow.url} onOpen={onVisit} />
           <Action.Push
             title="View Executions"
             icon={Icon.Clock}
@@ -89,6 +87,14 @@ export const WorkflowListItem = memo(function WorkflowListItem({
             shortcut={Keyboard.Shortcut.Common.Pin}
             onAction={onTogglePin}
           />
+          {onUnfocusFolder && (
+            <Action
+              title={`Exit Folder Focus${focusedFolderName ? ` (${focusedFolderName})` : ""}`}
+              icon={Icon.XMarkCircle}
+              shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
+              onAction={onUnfocusFolder}
+            />
+          )}
           <Action.CopyToClipboard
             title="Copy Workflow URL"
             content={workflow.url}
