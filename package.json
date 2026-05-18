@@ -35,6 +35,20 @@
       "description": "Your n8n public API key (Settings > n8n API)",
       "type": "password",
       "required": true
+    },
+    {
+      "name": "n8nEmail",
+      "title": "n8n Login Email",
+      "description": "Optional. The email you log into n8n with. Enables folder filtering via n8n's internal API.",
+      "type": "textfield",
+      "required": false
+    },
+    {
+      "name": "n8nPassword",
+      "title": "n8n Login Password",
+      "description": "Optional. Your n8n login password, stored in the macOS Keychain. Enables folder filtering.",
+      "type": "password",
+      "required": false
     }
   ],
   "dependencies": {
