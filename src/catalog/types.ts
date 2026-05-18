@@ -11,6 +11,8 @@ export interface WorkflowRow {
   webhooks: WebhookEntry[];
   url: string;
   updatedAt: string;
+  folderId: string | null;
+  folderName: string | null;
 }
 
 export interface FolderRow {
@@ -30,6 +32,7 @@ export interface CatalogManifest {
   syncedAt: string;
   workflowCount: number;
   folderCount: number;
+  foldersAvailable: boolean;
 }
 
 export type WorkflowStatusFilter = "all" | "active" | "archived";
@@ -38,6 +41,8 @@ export interface WorkflowSearchParams {
   query?: string;
   status?: WorkflowStatusFilter;
   tag?: string;
+  folderIds?: string[];
+  visits?: Record<string, number[]>;
   limit?: number;
   offset?: number;
 }
