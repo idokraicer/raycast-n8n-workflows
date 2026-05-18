@@ -1,6 +1,8 @@
 export interface N8nPreferences {
   instanceUrl: string;
   apiKey: string;
+  n8nEmail?: string;
+  n8nPassword?: string;
 }
 
 export interface RawNode {
