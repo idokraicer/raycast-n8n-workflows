@@ -1,6 +1,10 @@
 import { existsSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { fetchAllWorkflows, fetchProjectFolders } from "../api/endpoints.js";
-import { getClient, getInstanceUrl, getInternalCredentials } from "../api/preferences.js";
+import {
+  getClient,
+  getInstanceUrl,
+  getInternalCredentials,
+} from "../api/preferences.js";
 import { N8nInternalClient } from "../api/internal-client.js";
 import { RawFolder, RawWorkflow } from "../api/types.js";
 import { buildFolderUrl, buildWorkflowUrl } from "../utils/url.js";
@@ -135,7 +139,11 @@ async function runSync(): Promise<void> {
     const credentials = getInternalCredentials();
     if (credentials) {
       try {
-        const internal = new N8nInternalClient(baseUrl, credentials.email, credentials.password);
+        const internal = new N8nInternalClient(
+          baseUrl,
+          credentials.email,
+          credentials.password,
+        );
         const folderMap = await internal.fetchWorkflowFolderMap();
         for (const row of workflowRows) {
           const folder = folderMap.get(row.id);

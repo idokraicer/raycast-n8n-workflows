@@ -10,7 +10,10 @@ export interface PinnedFolderState {
 }
 
 export function usePinnedFolder(): PinnedFolderState {
-  const { value, setValue, isLoading } = useLocalStorage<string>(STORAGE_KEY, "");
+  const { value, setValue, isLoading } = useLocalStorage<string>(
+    STORAGE_KEY,
+    "",
+  );
   return {
     pinnedFolderId: value ? value : null,
     isLoading,

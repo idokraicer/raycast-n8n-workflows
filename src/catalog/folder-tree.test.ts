@@ -32,7 +32,9 @@ describe("folderDescendantIds", () => {
   });
 
   it("includes a mid-tree folder and its children only", () => {
-    expect([...folderDescendantIds(folders, "a")].sort()).toEqual(["a", "a1", "a2"].sort());
+    expect([...folderDescendantIds(folders, "a")].sort()).toEqual(
+      ["a", "a1", "a2"].sort(),
+    );
   });
 
   it("returns just the folder itself for a leaf", () => {

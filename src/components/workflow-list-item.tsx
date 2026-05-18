@@ -52,16 +52,24 @@ export const WorkflowListItem = memo(function WorkflowListItem({
     accessories.push({ tag });
   }
   if (workflow.isArchived) {
-    accessories.push({ tag: { value: "Archived", color: Color.SecondaryText } });
+    accessories.push({
+      tag: { value: "Archived", color: Color.SecondaryText },
+    });
   }
 
   async function copyWebhookUrl() {
     if (!webhook) {
-      await showToast({ style: Toast.Style.Failure, title: "This workflow has no webhook" });
+      await showToast({
+        style: Toast.Style.Failure,
+        title: "This workflow has no webhook",
+      });
       return;
     }
     await Clipboard.copy(webhook.productionUrl);
-    await showToast({ style: Toast.Style.Success, title: "Webhook URL copied" });
+    await showToast({
+      style: Toast.Style.Success,
+      title: "Webhook URL copied",
+    });
   }
 
   return (
@@ -73,7 +81,11 @@ export const WorkflowListItem = memo(function WorkflowListItem({
       accessories={accessories}
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser title="Open in N8n" url={workflow.url} onOpen={onVisit} />
+          <Action.OpenInBrowser
+            title="Open in N8n"
+            url={workflow.url}
+            onOpen={onVisit}
+          />
           <Action.Push
             title="View Executions"
             icon={Icon.Clock}

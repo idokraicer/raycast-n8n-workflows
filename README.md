@@ -5,14 +5,16 @@ executions — directly from Raycast.
 
 ## Features
 
-- **Workflow search** — find workflows by name, id, tag, or webhook path.
-- **Folder browser** — search the n8n folder tree by name and path.
-- **Executions** — browse recent executions per workflow or instance-wide,
-  filtered by status.
-- **Quick actions** — open in n8n, copy workflow/webhook/folder URLs, pin
-  favorites.
-- **Disk catalog** — workflows and folders are cached locally and refreshed in
-  the background.
+- **Smart sorting** — workflows are ranked by a frecency score (how often and how
+  recently you open them) blended with edit recency, so what you are actively
+  working on rises to the top.
+- **Recent & pinned** — the 3 most recently opened workflows sit in a Recent
+  section; pin favorites above that.
+- **Folder focus** — pin a folder to scope the list to that folder and its
+  subfolders for the rest of your session. Requires your n8n login (see Setup).
+- **Workflow & folder search** — by name, id, tag, webhook path, or folder path.
+- **Executions** — browse executions per workflow or instance-wide, by status.
+- **Disk catalog** — cached locally, refreshed in the background.
 
 ## Commands
 
@@ -24,16 +26,18 @@ executions — directly from Raycast.
 ## Setup
 
 1. Install the extension.
-2. In n8n, create a public API key (Settings > n8n API).
-3. On first launch, enter your **n8n Instance URL** (e.g. `https://n8n.example.com`)
-   and **API Key**.
+2. Enter your **n8n Instance URL** and a **public API key** (Settings > n8n API).
+3. Optional, for folder focus: enter your **n8n Login Email** and **Password**.
+   These are stored in the macOS Keychain and used only to read folder
+   membership from n8n's internal API (the public API does not expose it).
 
 ## Known limitations
 
-The n8n public API does not expose which folder a workflow belongs to, so the
-workflow list cannot be filtered by folder. Folders are searchable as their own
-items instead. Project listing requires an enterprise license; project names
-are recovered from folder metadata.
+- Folder focus relies on n8n's internal API, which is undocumented and may change
+  on n8n upgrades. Without login credentials, folders are still browsable but the
+  workflow list cannot be scoped to a folder.
+- Project listing requires an enterprise license; project names are recovered
+  from folder metadata.
 
 ## Keyboard shortcuts
 

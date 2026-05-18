@@ -45,7 +45,10 @@ export class N8nInternalClient {
     const response = await fetch(`${this.baseUrl}/rest/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "browser-id": browserId },
-      body: JSON.stringify({ emailOrLdapLoginId: this.email, password: this.password }),
+      body: JSON.stringify({
+        emailOrLdapLoginId: this.email,
+        password: this.password,
+      }),
     });
     if (!response.ok) {
       throw new Error(
@@ -81,7 +84,9 @@ export class N8nInternalClient {
       response = await send();
     }
     if (!response.ok) {
-      throw new Error(`n8n internal API error (HTTP ${response.status}) on ${path}`);
+      throw new Error(
+        `n8n internal API error (HTTP ${response.status}) on ${path}`,
+      );
     }
     return (await response.json()) as T;
   }

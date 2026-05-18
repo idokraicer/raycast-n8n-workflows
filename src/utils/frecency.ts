@@ -20,11 +20,17 @@ function ageWeight(ageMs: number): number {
   return OLDEST_WEIGHT;
 }
 
-export function frecencyScore(visitTimestamps: number[], now: number = Date.now()): number {
+export function frecencyScore(
+  visitTimestamps: number[],
+  now: number = Date.now(),
+): number {
   return visitTimestamps.reduce((sum, ts) => sum + ageWeight(now - ts), 0);
 }
 
-export function editRecencyScore(updatedAt: string, now: number = Date.now()): number {
+export function editRecencyScore(
+  updatedAt: string,
+  now: number = Date.now(),
+): number {
   const ts = Date.parse(updatedAt);
   if (Number.isNaN(ts)) return 0;
   return ageWeight(now - ts);

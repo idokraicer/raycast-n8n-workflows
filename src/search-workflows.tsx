@@ -4,13 +4,22 @@ import { folderDescendantIds } from "./catalog/folder-tree.js";
 import { WorkflowStatusFilter } from "./catalog/types.js";
 import { FolderListItem } from "./components/folder-list-item.js";
 import { WorkflowListItem } from "./components/workflow-list-item.js";
-import { useAllFolders, useFolderSearch, useWorkflowSearch } from "./hooks/use-catalog-search.js";
+import {
+  useAllFolders,
+  useFolderSearch,
+  useWorkflowSearch,
+} from "./hooks/use-catalog-search.js";
 import { useCatalogSync } from "./hooks/use-catalog-sync.js";
 import { usePinned } from "./hooks/use-pinned.js";
 import { usePinnedFolder } from "./hooks/use-pinned-folder.js";
 import { useVisits } from "./hooks/use-visits.js";
 
-type Filter = "all" | "type:workflows" | "type:folders" | "status:active" | "status:archived";
+type Filter =
+  | "all"
+  | "type:workflows"
+  | "type:folders"
+  | "status:active"
+  | "status:archived";
 
 const RECENT_COUNT = 3;
 
@@ -26,7 +35,9 @@ export default function SearchWorkflows() {
   const focusedFolder = useMemo(
     () =>
       pinnedFolder.pinnedFolderId
-        ? ((allFolders.data ?? []).find((f) => f.id === pinnedFolder.pinnedFolderId) ?? null)
+        ? ((allFolders.data ?? []).find(
+            (f) => f.id === pinnedFolder.pinnedFolderId,
+          ) ?? null)
         : null,
     [allFolders.data, pinnedFolder.pinnedFolderId],
   );
@@ -34,15 +45,26 @@ export default function SearchWorkflows() {
   const folderIds = useMemo(
     () =>
       pinnedFolder.pinnedFolderId
-        ? [...folderDescendantIds(allFolders.data ?? [], pinnedFolder.pinnedFolderId)]
+        ? [
+            ...folderDescendantIds(
+              allFolders.data ?? [],
+              pinnedFolder.pinnedFolderId,
+            ),
+          ]
         : undefined,
     [allFolders.data, pinnedFolder.pinnedFolderId],
   );
 
   const showWorkflows = filter !== "type:folders";
-  const showFolders = !pinnedFolder.pinnedFolderId && (filter === "all" || filter === "type:folders");
+  const showFolders =
+    !pinnedFolder.pinnedFolderId &&
+    (filter === "all" || filter === "type:folders");
   const status: WorkflowStatusFilter =
-    filter === "status:active" ? "active" : filter === "status:archived" ? "archived" : "all";
+    filter === "status:active"
+      ? "active"
+      : filter === "status:archived"
+        ? "archived"
+        : "all";
 
   const workflows = useWorkflowSearch({
     query: searchText,
@@ -61,15 +83,22 @@ export default function SearchWorkflows() {
   const workflowRows = useMemo(() => workflows.data ?? [], [workflows.data]);
   const folderRows = useMemo(() => folders.data ?? [], [folders.data]);
 
-  const pinnedSet = useMemo(() => new Set(pinned.pinnedIds), [pinned.pinnedIds]);
+  const pinnedSet = useMemo(
+    () => new Set(pinned.pinnedIds),
+    [pinned.pinnedIds],
+  );
   const recentSet = useMemo(
     () => new Set(visits.recentIds(RECENT_COUNT)),
     [visits],
   );
 
   const pinnedRows = workflowRows.filter((row) => pinnedSet.has(row.id));
-  const recentRows = workflowRows.filter((row) => recentSet.has(row.id) && !pinnedSet.has(row.id));
-  const otherRows = workflowRows.filter((row) => !pinnedSet.has(row.id) && !recentSet.has(row.id));
+  const recentRows = workflowRows.filter(
+    (row) => recentSet.has(row.id) && !pinnedSet.has(row.id),
+  );
+  const otherRows = workflowRows.filter(
+    (row) => !pinnedSet.has(row.id) && !recentSet.has(row.id),
+  );
 
   const isLoading =
     sync.isSyncing ||
@@ -81,21 +110,31 @@ export default function SearchWorkflows() {
     folders.isLoading;
 
   const hasResults = workflowRows.length > 0 || folderRows.length > 0;
-  const unfocus = pinnedFolder.pinnedFolderId ? () => pinnedFolder.unpinFolder() : undefined;
+  const unfocus = pinnedFolder.pinnedFolderId
+    ? () => pinnedFolder.unpinFolder()
+    : undefined;
   const focusName = focusedFolder?.name;
 
   return (
     <List
       isLoading={isLoading}
       searchBarPlaceholder={
-        focusName ? `Search workflows in "${focusName}"...` : "Search workflows and folders..."
+        focusName
+          ? `Search workflows in "${focusName}"...`
+          : "Search workflows and folders..."
       }
-      navigationTitle={focusedFolder ? `Focused: ${focusedFolder.path.join(" / ")}` : undefined}
+      navigationTitle={
+        focusedFolder ? `Focused: ${focusedFolder.path.join(" / ")}` : undefined
+      }
       onSearchTextChange={setSearchText}
       throttle
       pagination={showWorkflows ? workflows.pagination : folders.pagination}
       searchBarAccessory={
-        <List.Dropdown tooltip="Filter" onChange={(value) => setFilter(value as Filter)} storeValue>
+        <List.Dropdown
+          tooltip="Filter"
+          onChange={(value) => setFilter(value as Filter)}
+          storeValue
+        >
           <List.Dropdown.Item title="All" value="all" />
           <List.Dropdown.Section title="Type">
             <List.Dropdown.Item title="Workflows" value="type:workflows" />

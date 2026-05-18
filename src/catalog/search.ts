@@ -28,10 +28,12 @@ function workflowMatches(
   query: string,
   folderIds: Set<string> | null,
 ): boolean {
-  if (params.status === "active" && (!row.active || row.isArchived)) return false;
+  if (params.status === "active" && (!row.active || row.isArchived))
+    return false;
   if (params.status === "archived" && !row.isArchived) return false;
   if (params.tag && !row.tags.includes(params.tag)) return false;
-  if (folderIds && (!row.folderId || !folderIds.has(row.folderId))) return false;
+  if (folderIds && (!row.folderId || !folderIds.has(row.folderId)))
+    return false;
   if (query && !workflowSearchText(row).includes(query)) return false;
   return true;
 }
@@ -54,9 +56,11 @@ export async function searchWorkflowRows(
 
   matched.sort((a, b) => {
     const scoreDelta =
-      smartScore(b, visits[b.id] ?? [], now) - smartScore(a, visits[a.id] ?? [], now);
+      smartScore(b, visits[b.id] ?? [], now) -
+      smartScore(a, visits[a.id] ?? [], now);
     if (scoreDelta !== 0) return scoreDelta;
-    const editDelta = Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
+    const editDelta =
+      Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
     if (Number.isFinite(editDelta) && editDelta !== 0) return editDelta;
     return a.name.localeCompare(b.name);
   });
@@ -69,7 +73,9 @@ export async function searchWorkflowRows(
 }
 
 function folderSearchText(row: FolderRow): string {
-  return [row.name, row.projectName, row.path.join(" / ")].join(" ").toLowerCase();
+  return [row.name, row.projectName, row.path.join(" / ")]
+    .join(" ")
+    .toLowerCase();
 }
 
 export async function searchFolderRows(
@@ -89,7 +95,9 @@ export async function searchFolderRows(
   return { rows, hasMore: offset + rows.length < matched, totalCount: matched };
 }
 
-export async function collectAllFolderRows(filePath: string): Promise<FolderRow[]> {
+export async function collectAllFolderRows(
+  filePath: string,
+): Promise<FolderRow[]> {
   const rows: FolderRow[] = [];
   for await (const row of streamJsonl<FolderRow>(filePath)) {
     rows.push(row);
@@ -97,7 +105,9 @@ export async function collectAllFolderRows(filePath: string): Promise<FolderRow[
   return rows;
 }
 
-export async function collectWorkflowMap(filePath: string): Promise<Map<string, WorkflowRow>> {
+export async function collectWorkflowMap(
+  filePath: string,
+): Promise<Map<string, WorkflowRow>> {
   const map = new Map<string, WorkflowRow>();
   for await (const row of streamJsonl<WorkflowRow>(filePath)) {
     map.set(row.id, row);

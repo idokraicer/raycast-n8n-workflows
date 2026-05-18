@@ -20,7 +20,10 @@ describe("frecencyScore", () => {
 
   it("sums multiple visits so frequency raises the score", () => {
     const oneRecent = frecencyScore([hoursAgo(1)], NOW);
-    const threeRecent = frecencyScore([hoursAgo(1), hoursAgo(2), hoursAgo(3)], NOW);
+    const threeRecent = frecencyScore(
+      [hoursAgo(1), hoursAgo(2), hoursAgo(3)],
+      NOW,
+    );
     expect(threeRecent).toBeGreaterThan(oneRecent);
     expect(threeRecent).toBe(300);
   });
@@ -32,7 +35,9 @@ describe("editRecencyScore", () => {
   });
 
   it("scores a recently edited workflow highly", () => {
-    expect(editRecencyScore(new Date(hoursAgo(2)).toISOString(), NOW)).toBe(100);
+    expect(editRecencyScore(new Date(hoursAgo(2)).toISOString(), NOW)).toBe(
+      100,
+    );
   });
 });
 
@@ -47,8 +52,16 @@ describe("smartScore", () => {
   });
 
   it("ranks an often-opened workflow above a stale never-opened one", () => {
-    const opened = smartScore({ updatedAt: new Date(daysAgo(60)).toISOString() }, [hoursAgo(1), hoursAgo(5)], NOW);
-    const stale = smartScore({ updatedAt: new Date(daysAgo(60)).toISOString() }, [], NOW);
+    const opened = smartScore(
+      { updatedAt: new Date(daysAgo(60)).toISOString() },
+      [hoursAgo(1), hoursAgo(5)],
+      NOW,
+    );
+    const stale = smartScore(
+      { updatedAt: new Date(daysAgo(60)).toISOString() },
+      [],
+      NOW,
+    );
     expect(opened).toBeGreaterThan(stale);
   });
 });

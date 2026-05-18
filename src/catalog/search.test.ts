@@ -30,7 +30,13 @@ function workflow(
 }
 
 const workflows: WorkflowRow[] = [
-  workflow({ id: "1", name: "Sales sync", tags: ["prod"], folderId: "fX", folderName: "Folder X" }),
+  workflow({
+    id: "1",
+    name: "Sales sync",
+    tags: ["prod"],
+    folderId: "fX",
+    folderName: "Folder X",
+  }),
   workflow({ id: "2", name: "Lead intake", active: false }),
   workflow({ id: "3", name: "Archived flow", isArchived: true }),
 ];
@@ -114,7 +120,9 @@ describe("searchWorkflowRows", () => {
   });
 
   it("filters by folderIds", async () => {
-    const result = await searchWorkflowRows(workflowsPath, { folderIds: ["fX"] });
+    const result = await searchWorkflowRows(workflowsPath, {
+      folderIds: ["fX"],
+    });
     expect(result.rows.every((r) => r.folderId === "fX")).toBe(true);
   });
 });

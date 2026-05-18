@@ -21,7 +21,9 @@ export const FolderListItem = memo(function FolderListItem({
     text: `${folder.workflowCount} workflow${folder.workflowCount === 1 ? "" : "s"}`,
   });
   if (folder.projectName) {
-    accessories.push({ tag: { value: folder.projectName, color: Color.Purple } });
+    accessories.push({
+      tag: { value: folder.projectName, color: Color.Purple },
+    });
   }
 
   return (
@@ -41,7 +43,9 @@ export const FolderListItem = memo(function FolderListItem({
             icon={isFocused ? Icon.XMarkCircle : Icon.Eye}
             onAction={onToggleFocus}
           />
-          {folder.url && <Action.OpenInBrowser title="Open Folder in N8n" url={folder.url} />}
+          {folder.url && (
+            <Action.OpenInBrowser title="Open Folder in N8n" url={folder.url} />
+          )}
           {folder.url && (
             <Action.CopyToClipboard
               title="Copy Folder URL"

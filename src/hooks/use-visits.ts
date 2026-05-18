@@ -11,7 +11,9 @@ export interface VisitsState {
 }
 
 export function useVisits(): VisitsState {
-  const { value, setValue, isLoading } = useLocalStorage<Record<string, number[]>>(STORAGE_KEY, {});
+  const { value, setValue, isLoading } = useLocalStorage<
+    Record<string, number[]>
+  >(STORAGE_KEY, {});
   const visits = value ?? {};
 
   return {
@@ -19,7 +21,10 @@ export function useVisits(): VisitsState {
     isLoading,
     recordVisit: (id) => {
       const next = { ...visits };
-      const timestamps = [Date.now(), ...(next[id] ?? [])].slice(0, MAX_VISITS_PER_WORKFLOW);
+      const timestamps = [Date.now(), ...(next[id] ?? [])].slice(
+        0,
+        MAX_VISITS_PER_WORKFLOW,
+      );
       next[id] = timestamps;
       setValue(next);
     },
