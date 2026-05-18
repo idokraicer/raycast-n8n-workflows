@@ -1,6 +1,7 @@
 import { existsSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { fetchAllWorkflows, fetchProjectFolders } from "../api/endpoints.js";
-import { getClient, getInstanceUrl } from "../api/preferences.js";
+import { getClient, getInstanceUrl, getInternalCredentials } from "../api/preferences.js";
+import { N8nInternalClient } from "../api/internal-client.js";
 import { RawFolder, RawWorkflow } from "../api/types.js";
 import { buildFolderUrl, buildWorkflowUrl } from "../utils/url.js";
 import { extractWebhooks } from "../utils/webhooks.js";
@@ -39,6 +40,8 @@ function projectWorkflow(raw: RawWorkflow, baseUrl: string): WorkflowRow {
     webhooks: extractWebhooks(raw.nodes, baseUrl),
     url: buildWorkflowUrl(baseUrl, id),
     updatedAt: String(raw.updatedAt ?? ""),
+    folderId: null,
+    folderName: null,
   };
 }
 
@@ -128,6 +131,24 @@ async function runSync(): Promise<void> {
       projectWorkflow(workflow, baseUrl),
     );
 
+    let foldersAvailable = false;
+    const credentials = getInternalCredentials();
+    if (credentials) {
+      try {
+        const internal = new N8nInternalClient(baseUrl, credentials.email, credentials.password);
+        const folderMap = await internal.fetchWorkflowFolderMap();
+        for (const row of workflowRows) {
+          const folder = folderMap.get(row.id);
+          row.folderId = folder?.folderId ?? null;
+          row.folderName = folder?.folderName ?? null;
+        }
+        foldersAvailable = folderMap.size > 0;
+      } catch {
+        // Internal API unavailable (bad credentials, n8n upgrade, offline).
+        // Folder filtering stays off; all public-API features are unaffected.
+      }
+    }
+
     const folderRows: FolderRow[] = [];
     for (const projectId of distinctProjectIds(rawWorkflows)) {
       try {
@@ -147,6 +168,7 @@ async function runSync(): Promise<void> {
       syncedAt: new Date().toISOString(),
       workflowCount: workflowRows.length,
       folderCount: folderRows.length,
+      foldersAvailable,
     };
     writeManifestAtomic(manifest);
   } finally {
