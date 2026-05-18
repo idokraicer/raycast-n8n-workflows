@@ -22,8 +22,10 @@ function delay(ms: number): Promise<void> {
 }
 
 function errorMessage(status: number, path: string): string {
-  if (status === 401) return "Authentication failed. Check your n8n API key in extension preferences.";
-  if (status === 403) return `Access denied for ${path}. The API key lacks permission or the feature is not licensed.`;
+  if (status === 401)
+    return "Authentication failed. Check your n8n API key in extension preferences.";
+  if (status === 403)
+    return `Access denied for ${path}. The API key lacks permission or the feature is not licensed.`;
   if (status === 404) return `Not found: ${path}`;
   if (status === 429) return "n8n API rate limit exceeded. Try again shortly.";
   return `n8n API error ${status} on ${path}`;
@@ -46,12 +48,21 @@ export class N8nClient {
     this.retryBaseMs = config.retryBaseMs ?? DEFAULT_RETRY_BASE_MS;
   }
 
-  async request<T>(path: string, params: Record<string, string | undefined> = {}): Promise<T> {
+  async request<T>(
+    path: string,
+    params: Record<string, string | undefined> = {},
+  ): Promise<T> {
     if (!this.baseUrl) {
-      throw new N8nApiError(0, "n8n instance URL is not set. Add it in extension preferences.");
+      throw new N8nApiError(
+        0,
+        "n8n instance URL is not set. Add it in extension preferences.",
+      );
     }
     if (!this.apiKey) {
-      throw new N8nApiError(0, "n8n API key is not set. Add it in extension preferences.");
+      throw new N8nApiError(
+        0,
+        "n8n API key is not set. Add it in extension preferences.",
+      );
     }
 
     const url = new URL(`${this.baseUrl}/api/v1${path}`);
@@ -71,9 +82,15 @@ export class N8nClient {
       } catch (error) {
         clearTimeout(timer);
         if (controller.signal.aborted) {
-          throw new N8nApiError(0, `Request to ${path} timed out after ${this.timeoutMs}ms`);
+          throw new N8nApiError(
+            0,
+            `Request to ${path} timed out after ${this.timeoutMs}ms`,
+          );
         }
-        throw new N8nApiError(0, `Request to ${path} failed: ${(error as Error).message}`);
+        throw new N8nApiError(
+          0,
+          `Request to ${path} failed: ${(error as Error).message}`,
+        );
       }
       clearTimeout(timer);
 
@@ -82,7 +99,10 @@ export class N8nClient {
         continue;
       }
       if (!response.ok) {
-        throw new N8nApiError(response.status, errorMessage(response.status, path));
+        throw new N8nApiError(
+          response.status,
+          errorMessage(response.status, path),
+        );
       }
       return (await response.json()) as T;
     }

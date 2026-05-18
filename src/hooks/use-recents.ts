@@ -10,12 +10,20 @@ export interface RecentsState {
 }
 
 export function useRecents(): RecentsState {
-  const { value, setValue, isLoading } = useLocalStorage<string[]>(STORAGE_KEY, []);
+  const { value, setValue, isLoading } = useLocalStorage<string[]>(
+    STORAGE_KEY,
+    [],
+  );
   const recentIds = value ?? [];
   return {
     recentIds,
     isLoading,
     recordVisit: (id) =>
-      setValue([id, ...recentIds.filter((entry) => entry !== id)].slice(0, MAX_RECENTS)),
+      setValue(
+        [id, ...recentIds.filter((entry) => entry !== id)].slice(
+          0,
+          MAX_RECENTS,
+        ),
+      ),
   };
 }

@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { buildExecutionUrl, buildFolderUrl, buildWorkflowUrl, normalizeBaseUrl } from "./url.js";
+import {
+  buildExecutionUrl,
+  buildFolderUrl,
+  buildWorkflowUrl,
+  normalizeBaseUrl,
+} from "./url.js";
 
 describe("normalizeBaseUrl", () => {
   it("trims whitespace and trailing slashes", () => {
-    expect(normalizeBaseUrl("  https://n8n.example.com/// ")).toBe("https://n8n.example.com");
+    expect(normalizeBaseUrl("  https://n8n.example.com/// ")).toBe(
+      "https://n8n.example.com",
+    );
   });
 });
 

@@ -16,10 +16,16 @@ const WEBHOOK_NODE_TYPES = new Set([
 ]);
 
 function isWebhookNode(node: RawNode): boolean {
-  return (node.type !== undefined && WEBHOOK_NODE_TYPES.has(node.type)) || typeof node.webhookId === "string";
+  return (
+    (node.type !== undefined && WEBHOOK_NODE_TYPES.has(node.type)) ||
+    typeof node.webhookId === "string"
+  );
 }
 
-export function extractWebhooks(nodes: RawNode[] | undefined, baseUrl: string): WebhookEntry[] {
+export function extractWebhooks(
+  nodes: RawNode[] | undefined,
+  baseUrl: string,
+): WebhookEntry[] {
   if (!Array.isArray(nodes)) return [];
   const base = normalizeBaseUrl(baseUrl);
   const entries: WebhookEntry[] = [];

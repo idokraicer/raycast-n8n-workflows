@@ -1,4 +1,9 @@
-import { createReadStream, existsSync, renameSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { createInterface } from "node:readline";
 
 export function writeJsonlAtomic<T>(filePath: string, rows: T[]): void {

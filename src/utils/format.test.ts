@@ -8,15 +8,21 @@ describe("formatDuration", () => {
   });
 
   it("formats sub-second durations in ms", () => {
-    expect(formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:00:00.450Z")).toBe("450ms");
+    expect(
+      formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:00:00.450Z"),
+    ).toBe("450ms");
   });
 
   it("formats seconds", () => {
-    expect(formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:00:03.200Z")).toBe("3.2s");
+    expect(
+      formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:00:03.200Z"),
+    ).toBe("3.2s");
   });
 
   it("formats minutes and seconds", () => {
-    expect(formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:02:05.000Z")).toBe("2m 5s");
+    expect(
+      formatDuration("2026-05-18T10:00:00.000Z", "2026-05-18T10:02:05.000Z"),
+    ).toBe("2m 5s");
   });
 });
 
@@ -26,6 +32,8 @@ describe("formatTimestamp", () => {
   });
 
   it("returns a non-empty string for a valid timestamp", () => {
-    expect(formatTimestamp("2026-05-18T10:00:00.000Z").length).toBeGreaterThan(0);
+    expect(formatTimestamp("2026-05-18T10:00:00.000Z").length).toBeGreaterThan(
+      0,
+    );
   });
 });

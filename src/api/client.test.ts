@@ -8,15 +8,25 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe("N8nClient.request", () => {
   it("sends the API key header and returns parsed JSON", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ data: [], nextCursor: null }));
-    const client = new N8nClient({ baseUrl: "https://n8n.example.com/", apiKey: "secret", fetchImpl });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ data: [], nextCursor: null }));
+    const client = new N8nClient({
+      baseUrl: "https://n8n.example.com/",
+      apiKey: "secret",
+      fetchImpl,
+    });
 
-    const result = await client.request<{ data: unknown[] }>("/workflows", { limit: "10" });
+    const result = await client.request<{ data: unknown[] }>("/workflows", {
+      limit: "10",
+    });
 
     expect(result).toEqual({ data: [], nextCursor: null });
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe("https://n8n.example.com/api/v1/workflows?limit=10");
-    expect((init.headers as Record<string, string>)["X-N8N-API-KEY"]).toBe("secret");
+    expect((init.headers as Record<string, string>)["X-N8N-API-KEY"]).toBe(
+      "secret",
+    );
   });
 
   it("retries on HTTP 429 then succeeds", async () => {
@@ -38,8 +48,14 @@ describe("N8nClient.request", () => {
   });
 
   it("throws N8nApiError with status on a non-ok response", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ message: "unauthorized" }, 401));
-    const client = new N8nClient({ baseUrl: "https://n8n.example.com", apiKey: "k", fetchImpl });
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ message: "unauthorized" }, 401));
+    const client = new N8nClient({
+      baseUrl: "https://n8n.example.com",
+      apiKey: "k",
+      fetchImpl,
+    });
 
     await expect(client.request("/workflows")).rejects.toMatchObject({
       name: "N8nApiError",
@@ -48,7 +64,13 @@ describe("N8nClient.request", () => {
   });
 
   it("throws when the base URL is empty", async () => {
-    const client = new N8nClient({ baseUrl: "", apiKey: "k", fetchImpl: vi.fn() });
-    await expect(client.request("/workflows")).rejects.toBeInstanceOf(N8nApiError);
+    const client = new N8nClient({
+      baseUrl: "",
+      apiKey: "k",
+      fetchImpl: vi.fn(),
+    });
+    await expect(client.request("/workflows")).rejects.toBeInstanceOf(
+      N8nApiError,
+    );
   });
 });

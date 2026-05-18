@@ -2,12 +2,18 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { collectWorkflowMap, searchFolderRows, searchWorkflowRows } from "./search.js";
+import {
+  collectWorkflowMap,
+  searchFolderRows,
+  searchWorkflowRows,
+} from "./search.js";
 import { FolderRow, WorkflowRow } from "./types.js";
 
 const dir = mkdtempSync(join(tmpdir(), "n8n-catalog-"));
 
-function workflow(partial: Partial<WorkflowRow> & { id: string; name: string }): WorkflowRow {
+function workflow(
+  partial: Partial<WorkflowRow> & { id: string; name: string },
+): WorkflowRow {
   return {
     active: true,
     isArchived: false,
@@ -27,14 +33,38 @@ const workflows: WorkflowRow[] = [
   workflow({ id: "3", name: "Archived flow", isArchived: true }),
 ];
 const workflowsPath = join(dir, "workflows.jsonl");
-writeFileSync(workflowsPath, workflows.map((w) => JSON.stringify(w)).join("\n") + "\n");
+writeFileSync(
+  workflowsPath,
+  workflows.map((w) => JSON.stringify(w)).join("\n") + "\n",
+);
 
 const folders: FolderRow[] = [
-  { id: "f1", name: "tools", projectId: "p1", projectName: "Revo", parentFolderId: null, path: ["Revo Fitness", "tools"], workflowCount: 17, url: "" },
-  { id: "f2", name: "agents", projectId: "p1", projectName: "Revo", parentFolderId: null, path: ["Revo Fitness", "agents"], workflowCount: 4, url: "" },
+  {
+    id: "f1",
+    name: "tools",
+    projectId: "p1",
+    projectName: "Revo",
+    parentFolderId: null,
+    path: ["Revo Fitness", "tools"],
+    workflowCount: 17,
+    url: "",
+  },
+  {
+    id: "f2",
+    name: "agents",
+    projectId: "p1",
+    projectName: "Revo",
+    parentFolderId: null,
+    path: ["Revo Fitness", "agents"],
+    workflowCount: 4,
+    url: "",
+  },
 ];
 const foldersPath = join(dir, "folders.jsonl");
-writeFileSync(foldersPath, folders.map((f) => JSON.stringify(f)).join("\n") + "\n");
+writeFileSync(
+  foldersPath,
+  folders.map((f) => JSON.stringify(f)).join("\n") + "\n",
+);
 
 afterAll(() => {
   // tmp dir is left for the OS to reclaim
@@ -53,17 +83,24 @@ describe("searchWorkflowRows", () => {
   });
 
   it("filters by active status", async () => {
-    const result = await searchWorkflowRows(workflowsPath, { status: "active" });
+    const result = await searchWorkflowRows(workflowsPath, {
+      status: "active",
+    });
     expect(result.rows.map((r) => r.id)).toEqual(["1"]);
   });
 
   it("filters by archived status", async () => {
-    const result = await searchWorkflowRows(workflowsPath, { status: "archived" });
+    const result = await searchWorkflowRows(workflowsPath, {
+      status: "archived",
+    });
     expect(result.rows.map((r) => r.id)).toEqual(["3"]);
   });
 
   it("paginates with offset and limit", async () => {
-    const result = await searchWorkflowRows(workflowsPath, { offset: 1, limit: 1 });
+    const result = await searchWorkflowRows(workflowsPath, {
+      offset: 1,
+      limit: 1,
+    });
     expect(result.rows).toHaveLength(1);
     expect(result.hasMore).toBe(true);
     expect(result.totalCount).toBe(3);
@@ -77,7 +114,9 @@ describe("searchWorkflowRows", () => {
 
 describe("searchFolderRows", () => {
   it("matches a folder by a path segment", async () => {
-    const result = await searchFolderRows(foldersPath, { query: "revo fitness" });
+    const result = await searchFolderRows(foldersPath, {
+      query: "revo fitness",
+    });
     expect(result.totalCount).toBe(2);
   });
 

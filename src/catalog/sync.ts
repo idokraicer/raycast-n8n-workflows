@@ -5,7 +5,12 @@ import { RawFolder, RawWorkflow } from "../api/types.js";
 import { buildFolderUrl, buildWorkflowUrl } from "../utils/url.js";
 import { extractWebhooks } from "../utils/webhooks.js";
 import { writeJsonlAtomic } from "./jsonl.js";
-import { catalogPaths, ensureCatalogDir, readManifest, writeManifestAtomic } from "./paths.js";
+import {
+  catalogPaths,
+  ensureCatalogDir,
+  readManifest,
+  writeManifestAtomic,
+} from "./paths.js";
 import { CatalogManifest, FolderRow, WorkflowRow } from "./types.js";
 
 const SCHEMA_VERSION = 1;
@@ -37,7 +42,10 @@ function projectWorkflow(raw: RawWorkflow, baseUrl: string): WorkflowRow {
   };
 }
 
-function buildFolderRows(rawFolders: RawFolder[], baseUrl: string): FolderRow[] {
+function buildFolderRows(
+  rawFolders: RawFolder[],
+  baseUrl: string,
+): FolderRow[] {
   const byId = new Map(rawFolders.map((folder) => [String(folder.id), folder]));
 
   function pathOf(folder: RawFolder): string[] {
@@ -47,7 +55,9 @@ function buildFolderRows(rawFolders: RawFolder[], baseUrl: string): FolderRow[] 
     while (current && !seen.has(String(current.id))) {
       seen.add(String(current.id));
       segments.unshift(String(current.name ?? ""));
-      current = current.parentFolderId ? byId.get(String(current.parentFolderId)) : undefined;
+      current = current.parentFolderId
+        ? byId.get(String(current.parentFolderId))
+        : undefined;
     }
     return segments;
   }
@@ -114,7 +124,9 @@ async function runSync(): Promise<void> {
     const baseUrl = getInstanceUrl();
 
     const rawWorkflows = await fetchAllWorkflows(client);
-    const workflowRows = rawWorkflows.map((workflow) => projectWorkflow(workflow, baseUrl));
+    const workflowRows = rawWorkflows.map((workflow) =>
+      projectWorkflow(workflow, baseUrl),
+    );
 
     const folderRows: FolderRow[] = [];
     for (const projectId of distinctProjectIds(rawWorkflows)) {
@@ -142,7 +154,9 @@ async function runSync(): Promise<void> {
   }
 }
 
-export async function syncCatalog(options: { force?: boolean } = {}): Promise<void> {
+export async function syncCatalog(
+  options: { force?: boolean } = {},
+): Promise<void> {
   if (!options.force && isCatalogFresh()) return;
   if (inFlight) return inFlight;
   inFlight = runSync().finally(() => {

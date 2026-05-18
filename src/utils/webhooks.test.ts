@@ -26,7 +26,13 @@ describe("extractWebhooks", () => {
   });
 
   it("treats a node with a webhookId as a webhook and defaults method to GET", () => {
-    const nodes = [{ name: "Form", type: "n8n-nodes-base.formTrigger", webhookId: "abc-123" }];
+    const nodes = [
+      {
+        name: "Form",
+        type: "n8n-nodes-base.formTrigger",
+        webhookId: "abc-123",
+      },
+    ];
     const result = extractWebhooks(nodes, "https://n8n.example.com");
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ method: "GET", path: "abc-123" });

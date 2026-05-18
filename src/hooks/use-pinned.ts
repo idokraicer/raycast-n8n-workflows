@@ -10,13 +10,20 @@ export interface PinnedState {
 }
 
 export function usePinned(): PinnedState {
-  const { value, setValue, isLoading } = useLocalStorage<string[]>(STORAGE_KEY, []);
+  const { value, setValue, isLoading } = useLocalStorage<string[]>(
+    STORAGE_KEY,
+    [],
+  );
   const pinnedIds = value ?? [];
   return {
     pinnedIds,
     isLoading,
     isPinned: (id) => pinnedIds.includes(id),
     togglePin: (id) =>
-      setValue(pinnedIds.includes(id) ? pinnedIds.filter((entry) => entry !== id) : [id, ...pinnedIds]),
+      setValue(
+        pinnedIds.includes(id)
+          ? pinnedIds.filter((entry) => entry !== id)
+          : [id, ...pinnedIds],
+      ),
   };
 }

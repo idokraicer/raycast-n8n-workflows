@@ -4,11 +4,19 @@ import { FolderListItem } from "./components/folder-list-item.js";
 import { WorkflowListItem } from "./components/workflow-list-item.js";
 import { WorkflowStatusFilter } from "./catalog/types.js";
 import { useCatalogSync } from "./hooks/use-catalog-sync.js";
-import { useFolderSearch, useWorkflowSearch } from "./hooks/use-catalog-search.js";
+import {
+  useFolderSearch,
+  useWorkflowSearch,
+} from "./hooks/use-catalog-search.js";
 import { usePinned } from "./hooks/use-pinned.js";
 import { useRecents } from "./hooks/use-recents.js";
 
-type Filter = "all" | "type:workflows" | "type:folders" | "status:active" | "status:archived";
+type Filter =
+  | "all"
+  | "type:workflows"
+  | "type:folders"
+  | "status:active"
+  | "status:archived";
 
 export default function SearchWorkflows() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -20,7 +28,11 @@ export default function SearchWorkflows() {
   const showWorkflows = filter !== "type:folders";
   const showFolders = filter === "all" || filter === "type:folders";
   const status: WorkflowStatusFilter =
-    filter === "status:active" ? "active" : filter === "status:archived" ? "archived" : "all";
+    filter === "status:active"
+      ? "active"
+      : filter === "status:archived"
+        ? "archived"
+        : "all";
 
   const workflows = useWorkflowSearch({
     query: searchText,
@@ -37,12 +49,22 @@ export default function SearchWorkflows() {
   const workflowRows = useMemo(() => workflows.data ?? [], [workflows.data]);
   const folderRows = useMemo(() => folders.data ?? [], [folders.data]);
 
-  const pinnedSet = useMemo(() => new Set(pinned.pinnedIds), [pinned.pinnedIds]);
-  const recentSet = useMemo(() => new Set(recents.recentIds), [recents.recentIds]);
+  const pinnedSet = useMemo(
+    () => new Set(pinned.pinnedIds),
+    [pinned.pinnedIds],
+  );
+  const recentSet = useMemo(
+    () => new Set(recents.recentIds),
+    [recents.recentIds],
+  );
 
   const pinnedRows = workflowRows.filter((row) => pinnedSet.has(row.id));
-  const recentRows = workflowRows.filter((row) => recentSet.has(row.id) && !pinnedSet.has(row.id));
-  const otherRows = workflowRows.filter((row) => !pinnedSet.has(row.id) && !recentSet.has(row.id));
+  const recentRows = workflowRows.filter(
+    (row) => recentSet.has(row.id) && !pinnedSet.has(row.id),
+  );
+  const otherRows = workflowRows.filter(
+    (row) => !pinnedSet.has(row.id) && !recentSet.has(row.id),
+  );
 
   const isLoading =
     sync.isSyncing ||
@@ -61,7 +83,11 @@ export default function SearchWorkflows() {
       throttle
       pagination={showWorkflows ? workflows.pagination : folders.pagination}
       searchBarAccessory={
-        <List.Dropdown tooltip="Filter" onChange={(value) => setFilter(value as Filter)} storeValue>
+        <List.Dropdown
+          tooltip="Filter"
+          onChange={(value) => setFilter(value as Filter)}
+          storeValue
+        >
           <List.Dropdown.Item title="All" value="all" />
           <List.Dropdown.Section title="Type">
             <List.Dropdown.Item title="Workflows" value="type:workflows" />

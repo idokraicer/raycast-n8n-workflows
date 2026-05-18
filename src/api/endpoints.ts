@@ -1,10 +1,18 @@
 import { N8nClient } from "./client.js";
-import { FolderListResponse, ListResponse, RawExecution, RawFolder, RawWorkflow } from "./types.js";
+import {
+  FolderListResponse,
+  ListResponse,
+  RawExecution,
+  RawFolder,
+  RawWorkflow,
+} from "./types.js";
 
 const WORKFLOW_PAGE_SIZE = 250;
 const EXECUTION_PAGE_SIZE = 100;
 
-export async function fetchAllWorkflows(client: N8nClient): Promise<RawWorkflow[]> {
+export async function fetchAllWorkflows(
+  client: N8nClient,
+): Promise<RawWorkflow[]> {
   const all: RawWorkflow[] = [];
   let cursor: string | undefined;
   do {
@@ -19,7 +27,10 @@ export async function fetchAllWorkflows(client: N8nClient): Promise<RawWorkflow[
   return all;
 }
 
-export async function fetchProjectFolders(client: N8nClient, projectId: string): Promise<RawFolder[]> {
+export async function fetchProjectFolders(
+  client: N8nClient,
+  projectId: string,
+): Promise<RawFolder[]> {
   const response = await client.request<FolderListResponse>(
     `/projects/${encodeURIComponent(projectId)}/folders`,
   );
@@ -28,7 +39,12 @@ export async function fetchProjectFolders(client: N8nClient, projectId: string):
 
 export function fetchExecutions(
   client: N8nClient,
-  params: { workflowId?: string; status?: string; cursor?: string; limit?: number },
+  params: {
+    workflowId?: string;
+    status?: string;
+    cursor?: string;
+    limit?: number;
+  },
 ): Promise<ListResponse<RawExecution>> {
   return client.request<ListResponse<RawExecution>>("/executions", {
     limit: String(params.limit ?? EXECUTION_PAGE_SIZE),

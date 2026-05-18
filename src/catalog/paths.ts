@@ -1,5 +1,11 @@
 import { environment } from "@raycast/api";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { CatalogManifest } from "./types.js";
 
@@ -20,7 +26,9 @@ export function ensureCatalogDir(): void {
 export function readManifest(): CatalogManifest | null {
   if (!existsSync(catalogPaths.manifest)) return null;
   try {
-    return JSON.parse(readFileSync(catalogPaths.manifest, "utf8")) as CatalogManifest;
+    return JSON.parse(
+      readFileSync(catalogPaths.manifest, "utf8"),
+    ) as CatalogManifest;
   } catch {
     return null;
   }

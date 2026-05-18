@@ -1,5 +1,9 @@
 import { catalogPaths } from "./paths.js";
-import { collectWorkflowMap, searchFolderRows, searchWorkflowRows } from "./search.js";
+import {
+  collectWorkflowMap,
+  searchFolderRows,
+  searchWorkflowRows,
+} from "./search.js";
 import {
   FolderRow,
   FolderSearchParams,
@@ -8,11 +12,15 @@ import {
   WorkflowSearchParams,
 } from "./types.js";
 
-export function searchWorkflows(params: WorkflowSearchParams): Promise<PagedResult<WorkflowRow>> {
+export function searchWorkflows(
+  params: WorkflowSearchParams,
+): Promise<PagedResult<WorkflowRow>> {
   return searchWorkflowRows(catalogPaths.workflows, params);
 }
 
-export function searchFolders(params: FolderSearchParams): Promise<PagedResult<FolderRow>> {
+export function searchFolders(
+  params: FolderSearchParams,
+): Promise<PagedResult<FolderRow>> {
   return searchFolderRows(catalogPaths.folders, params);
 }
 

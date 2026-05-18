@@ -1,4 +1,7 @@
-export function formatDuration(startedAt: string | null, stoppedAt: string | null): string {
+export function formatDuration(
+  startedAt: string | null,
+  stoppedAt: string | null,
+): string {
   if (!startedAt || !stoppedAt) return "";
   const ms = Date.parse(stoppedAt) - Date.parse(startedAt);
   if (!Number.isFinite(ms) || ms < 0) return "";
