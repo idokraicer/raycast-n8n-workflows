@@ -1,9 +1,5 @@
 import { useCachedPromise } from "@raycast/utils";
-import {
-  getWorkflowMap,
-  searchFolders,
-  searchWorkflows,
-} from "../catalog/service.js";
+import { getAllFolders, getWorkflowMap, searchFolders, searchWorkflows } from "../catalog/service.js";
 import { WorkflowStatusFilter } from "../catalog/types.js";
 
 const PAGE_SIZE = 50;
@@ -12,61 +8,74 @@ export function useWorkflowSearch(args: {
   query: string;
   status: WorkflowStatusFilter;
   tag?: string;
+  folderIds?: string[];
+  visits: Record<string, number[]>;
   syncToken: number;
   enabled: boolean;
 }) {
   return useCachedPromise(
     (
-      query: string,
-      status: WorkflowStatusFilter,
-      tag: string | undefined,
-      token: number,
-    ) =>
+        query: string,
+        status: WorkflowStatusFilter,
+        tag: string | undefined,
+        folderIds: string[] | undefined,
+        visits: Record<string, number[]>,
+        token: number,
+      ) =>
       async (options: { page: number }) => {
         void token;
         const result = await searchWorkflows({
           query,
           status,
           tag,
+          folderIds,
+          visits,
           offset: options.page * PAGE_SIZE,
           limit: PAGE_SIZE,
         });
         return { data: result.rows, hasMore: result.hasMore };
       },
-    [args.query, args.status, args.tag, args.syncToken],
+    [args.query, args.status, args.tag, args.folderIds, args.visits, args.syncToken],
     { keepPreviousData: true, execute: args.enabled },
   );
 }
 
-export function useFolderSearch(args: {
-  query: string;
-  syncToken: number;
-  enabled: boolean;
-}) {
+export function useFolderSearch(args: { query: string; syncToken: number; enabled: boolean }) {
   return useCachedPromise(
-    (query: string, token: number) => async (options: { page: number }) => {
-      void token;
-      const result = await searchFolders({
-        query,
-        offset: options.page * PAGE_SIZE,
-        limit: PAGE_SIZE,
-      });
-      return { data: result.rows, hasMore: result.hasMore };
-    },
+    (query: string, token: number) =>
+      async (options: { page: number }) => {
+        void token;
+        const result = await searchFolders({
+          query,
+          offset: options.page * PAGE_SIZE,
+          limit: PAGE_SIZE,
+        });
+        return { data: result.rows, hasMore: result.hasMore };
+      },
     [args.query, args.syncToken],
     { keepPreviousData: true, execute: args.enabled },
   );
 }
 
-export function useWorkflowMap(syncToken: number) {
+export function useAllFolders(syncToken: number) {
   return useCachedPromise(
     (token: number) => {
       void token;
-      return getWorkflowMap();
+      return getAllFolders();
     },
     [syncToken],
-    {
-      keepPreviousData: true,
+    { keepPreviousData: true },
+  );
+}
+
+export function useWorkflowMap(syncToken: number) {
+  return useCachedPromise(
+    async (token: number) => {
+      void token;
+      const map = await getWorkflowMap();
+      return Object.fromEntries(map);
     },
+    [syncToken],
+    { keepPreviousData: true },
   );
 }
