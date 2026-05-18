@@ -23,12 +23,14 @@ function workflow(
     webhooks: [],
     url: "",
     updatedAt: "",
+    folderId: null,
+    folderName: null,
     ...partial,
   };
 }
 
 const workflows: WorkflowRow[] = [
-  workflow({ id: "1", name: "Sales sync", tags: ["prod"] }),
+  workflow({ id: "1", name: "Sales sync", tags: ["prod"], folderId: "fX", folderName: "Folder X" }),
   workflow({ id: "2", name: "Lead intake", active: false }),
   workflow({ id: "3", name: "Archived flow", isArchived: true }),
 ];
@@ -109,6 +111,11 @@ describe("searchWorkflowRows", () => {
   it("returns an empty result for a missing file", async () => {
     const result = await searchWorkflowRows(join(dir, "missing.jsonl"), {});
     expect(result).toEqual({ rows: [], hasMore: false, totalCount: 0 });
+  });
+
+  it("filters by folderIds", async () => {
+    const result = await searchWorkflowRows(workflowsPath, { folderIds: ["fX"] });
+    expect(result.rows.every((r) => r.folderId === "fX")).toBe(true);
   });
 });
 

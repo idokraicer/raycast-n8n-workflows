@@ -1,3 +1,4 @@
+import { smartScore } from "../utils/frecency.js";
 import { streamJsonl } from "./jsonl.js";
 import {
   FolderRow,
@@ -14,6 +15,7 @@ function workflowSearchText(row: WorkflowRow): string {
     row.name,
     row.id,
     row.tags.join(" "),
+    row.folderName ?? "",
     row.webhooks.map((w) => w.path).join(" "),
   ]
     .join(" ")
@@ -24,11 +26,12 @@ function workflowMatches(
   row: WorkflowRow,
   params: WorkflowSearchParams,
   query: string,
+  folderIds: Set<string> | null,
 ): boolean {
-  if (params.status === "active" && (!row.active || row.isArchived))
-    return false;
+  if (params.status === "active" && (!row.active || row.isArchived)) return false;
   if (params.status === "archived" && !row.isArchived) return false;
   if (params.tag && !row.tags.includes(params.tag)) return false;
+  if (folderIds && (!row.folderId || !folderIds.has(row.folderId))) return false;
   if (query && !workflowSearchText(row).includes(query)) return false;
   return true;
 }
@@ -38,22 +41,35 @@ export async function searchWorkflowRows(
   params: WorkflowSearchParams,
 ): Promise<PagedResult<WorkflowRow>> {
   const query = (params.query ?? "").trim().toLowerCase();
+  const folderIds = params.folderIds ? new Set(params.folderIds) : null;
+  const visits = params.visits ?? {};
   const offset = params.offset ?? 0;
   const limit = params.limit ?? DEFAULT_PAGE_SIZE;
-  const rows: WorkflowRow[] = [];
-  let matched = 0;
+  const now = Date.now();
+
+  const matched: WorkflowRow[] = [];
   for await (const row of streamJsonl<WorkflowRow>(filePath)) {
-    if (!workflowMatches(row, params, query)) continue;
-    if (matched >= offset && rows.length < limit) rows.push(row);
-    matched++;
+    if (workflowMatches(row, params, query, folderIds)) matched.push(row);
   }
-  return { rows, hasMore: offset + rows.length < matched, totalCount: matched };
+
+  matched.sort((a, b) => {
+    const scoreDelta =
+      smartScore(b, visits[b.id] ?? [], now) - smartScore(a, visits[a.id] ?? [], now);
+    if (scoreDelta !== 0) return scoreDelta;
+    const editDelta = Date.parse(b.updatedAt || "") - Date.parse(a.updatedAt || "");
+    if (Number.isFinite(editDelta) && editDelta !== 0) return editDelta;
+    return a.name.localeCompare(b.name);
+  });
+
+  return {
+    rows: matched.slice(offset, offset + limit),
+    hasMore: offset + limit < matched.length,
+    totalCount: matched.length,
+  };
 }
 
 function folderSearchText(row: FolderRow): string {
-  return [row.name, row.projectName, row.path.join(" / ")]
-    .join(" ")
-    .toLowerCase();
+  return [row.name, row.projectName, row.path.join(" / ")].join(" ").toLowerCase();
 }
 
 export async function searchFolderRows(
@@ -73,9 +89,15 @@ export async function searchFolderRows(
   return { rows, hasMore: offset + rows.length < matched, totalCount: matched };
 }
 
-export async function collectWorkflowMap(
-  filePath: string,
-): Promise<Map<string, WorkflowRow>> {
+export async function collectAllFolderRows(filePath: string): Promise<FolderRow[]> {
+  const rows: FolderRow[] = [];
+  for await (const row of streamJsonl<FolderRow>(filePath)) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+export async function collectWorkflowMap(filePath: string): Promise<Map<string, WorkflowRow>> {
   const map = new Map<string, WorkflowRow>();
   for await (const row of streamJsonl<WorkflowRow>(filePath)) {
     map.set(row.id, row);
