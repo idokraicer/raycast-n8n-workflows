@@ -31,6 +31,8 @@ function workflowMatches(
   if (params.status === "active" && (!row.active || row.isArchived))
     return false;
   if (params.status === "archived" && !row.isArchived) return false;
+  if (params.status !== "archived" && row.isArchived && !params.showArchived)
+    return false;
   if (params.tag && !row.tags.includes(params.tag)) return false;
   if (folderIds && (!row.folderId || !folderIds.has(row.folderId)))
     return false;

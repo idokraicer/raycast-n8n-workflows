@@ -15,6 +15,7 @@ export function useWorkflowSearch(args: {
   tag?: string;
   folderIds?: string[];
   visits: Record<string, number[]>;
+  showArchived: boolean;
   syncToken: number;
   enabled: boolean;
 }) {
@@ -25,6 +26,7 @@ export function useWorkflowSearch(args: {
       tag: string | undefined,
       folderIds: string[] | undefined,
       visits: Record<string, number[]>,
+      showArchived: boolean,
       token: number,
     ) =>
       async (options: { page: number }) => {
@@ -35,6 +37,7 @@ export function useWorkflowSearch(args: {
           tag,
           folderIds,
           visits,
+          showArchived,
           offset: options.page * PAGE_SIZE,
           limit: PAGE_SIZE,
         });
@@ -46,6 +49,7 @@ export function useWorkflowSearch(args: {
       args.tag,
       args.folderIds,
       args.visits,
+      args.showArchived,
       args.syncToken,
     ],
     { keepPreviousData: true, execute: args.enabled },

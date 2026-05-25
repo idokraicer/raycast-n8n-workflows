@@ -28,6 +28,7 @@ export const FolderListItem = memo(function FolderListItem({
 
   return (
     <List.Item
+      id={folder.id}
       title={folder.name}
       subtitle={folder.path.length > 1 ? folder.path.join(" / ") : undefined}
       keywords={folder.path}

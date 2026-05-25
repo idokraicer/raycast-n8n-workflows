@@ -1,7 +1,17 @@
-import { Icon, List } from "@raycast/api";
-import { useMemo, useState } from "react";
+import {
+  Action,
+  ActionPanel,
+  Color,
+  Icon,
+  List,
+  useNavigation,
+} from "@raycast/api";
+import { useCachedPromise, useLocalStorage } from "@raycast/utils";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { folderDescendantIds } from "./catalog/folder-tree.js";
+import { getPrimaryProjectId } from "./catalog/service.js";
 import { WorkflowStatusFilter } from "./catalog/types.js";
+import { FolderBrowser } from "./components/folder-browser.js";
 import { FolderListItem } from "./components/folder-list-item.js";
 import { WorkflowListItem } from "./components/workflow-list-item.js";
 import {
@@ -32,6 +42,81 @@ export default function SearchWorkflows() {
   const pinnedFolder = usePinnedFolder();
   const allFolders = useAllFolders(sync.syncToken);
 
+  const projectIdQuery = useCachedPromise(
+    (token: number) => {
+      void token;
+      return getPrimaryProjectId();
+    },
+    [sync.syncToken],
+  );
+  const { value: lastFolderId, isLoading: lastFolderLoading } =
+    useLocalStorage<string>("last-folder-id", "0");
+  const {
+    value: showArchivedValue,
+    setValue: setShowArchived,
+    isLoading: showArchivedLoading,
+  } = useLocalStorage<boolean>("show-archived", false);
+  const showArchived = showArchivedValue ?? false;
+  const { push } = useNavigation();
+  const restoredRef = useRef(false);
+
+  useEffect(() => {
+    if (restoredRef.current) return;
+    if (lastFolderLoading || projectIdQuery.isLoading) return;
+    restoredRef.current = true;
+    const startFolderId =
+      lastFolderId && lastFolderId !== "0" ? lastFolderId : "0";
+    push(
+      <FolderBrowser
+        projectId={projectIdQuery.data ?? null}
+        folderId={startFolderId}
+        folderName={startFolderId === "0" ? "All Folders" : "Folder"}
+        syncToken={sync.syncToken}
+        onRefresh={sync.resync}
+        isPushed
+      />,
+    );
+  }, [
+    lastFolderId,
+    lastFolderLoading,
+    projectIdQuery.data,
+    projectIdQuery.isLoading,
+    push,
+    sync.syncToken,
+    sync.resync,
+  ]);
+
+  const browseFoldersAction = (
+    <Action
+      title="Browse Folders"
+      icon={Icon.Folder}
+      shortcut={{ modifiers: ["cmd"], key: "b" }}
+      onAction={() =>
+        push(
+          <FolderBrowser
+            projectId={projectIdQuery.data ?? null}
+            folderId="0"
+            folderName="All Folders"
+            syncToken={sync.syncToken}
+            onRefresh={sync.resync}
+            isPushed
+          />,
+        )
+      }
+    />
+  );
+
+  const toggleArchivedAction = (
+    <Action
+      title={
+        showArchived ? "Hide Archived Workflows" : "Show Archived Workflows"
+      }
+      icon={showArchived ? Icon.EyeDisabled : Icon.Eye}
+      shortcut={{ modifiers: ["cmd", "shift"], key: "a" }}
+      onAction={() => setShowArchived(!showArchived)}
+    />
+  );
+
   const focusedFolder = useMemo(
     () =>
       pinnedFolder.pinnedFolderId
@@ -55,10 +140,16 @@ export default function SearchWorkflows() {
     [allFolders.data, pinnedFolder.pinnedFolderId],
   );
 
-  const showWorkflows = filter !== "type:folders";
+  const folderQueryMode = searchText.startsWith(">");
+  const effectiveQuery = folderQueryMode
+    ? searchText.slice(1).trimStart()
+    : searchText;
+
+  const showWorkflows = !folderQueryMode && filter !== "type:folders";
   const showFolders =
-    !pinnedFolder.pinnedFolderId &&
-    (filter === "all" || filter === "type:folders");
+    folderQueryMode ||
+    (!pinnedFolder.pinnedFolderId &&
+      (filter === "all" || filter === "type:folders"));
   const status: WorkflowStatusFilter =
     filter === "status:active"
       ? "active"
@@ -67,15 +158,16 @@ export default function SearchWorkflows() {
         : "all";
 
   const workflows = useWorkflowSearch({
-    query: searchText,
+    query: effectiveQuery,
     status,
     folderIds,
     visits: visits.visits,
+    showArchived,
     syncToken: sync.syncToken,
     enabled: showWorkflows,
   });
   const folders = useFolderSearch({
-    query: searchText,
+    query: effectiveQuery,
     syncToken: sync.syncToken,
     enabled: showFolders,
   });
@@ -106,10 +198,14 @@ export default function SearchWorkflows() {
     visits.isLoading ||
     pinnedFolder.isLoading ||
     allFolders.isLoading ||
+    showArchivedLoading ||
     workflows.isLoading ||
     folders.isLoading;
 
   const hasResults = workflowRows.length > 0 || folderRows.length > 0;
+  // Hold back the Folders section until the workflow search has resolved once,
+  // so a fast folder fetch can't claim the initial selection above workflows.
+  const workflowsReady = !showWorkflows || workflows.data !== undefined;
   const unfocus = pinnedFolder.pinnedFolderId
     ? () => pinnedFolder.unpinFolder()
     : undefined;
@@ -121,7 +217,7 @@ export default function SearchWorkflows() {
       searchBarPlaceholder={
         focusName
           ? `Search workflows in "${focusName}"...`
-          : "Search workflows and folders..."
+          : 'Search workflows and folders (">" for folders only)...'
       }
       navigationTitle={
         focusedFolder ? `Focused: ${focusedFolder.path.join(" / ")}` : undefined
@@ -147,6 +243,55 @@ export default function SearchWorkflows() {
         </List.Dropdown>
       }
     >
+      {pinnedFolder.pinnedFolderId && (
+        <List.Section title="Folder Focus">
+          <List.Item
+            id="folder-focus-banner"
+            title={
+              focusedFolder
+                ? `Focused: ${focusedFolder.name}`
+                : "Folder focus active"
+            }
+            subtitle={
+              focusedFolder ? focusedFolder.path.join(" / ") : undefined
+            }
+            icon={{ source: Icon.Eye, tintColor: Color.Green }}
+            accessories={[{ text: "Enter to exit" }]}
+            actions={
+              <ActionPanel>
+                {browseFoldersAction}
+                <Action
+                  title="Exit Folder Focus"
+                  icon={Icon.XMarkCircle}
+                  onAction={() => pinnedFolder.unpinFolder()}
+                />
+                <Action
+                  title="Refresh"
+                  icon={Icon.ArrowClockwise}
+                  shortcut={{ modifiers: ["cmd"], key: "r" }}
+                  onAction={sync.resync}
+                />
+              </ActionPanel>
+            }
+          />
+        </List.Section>
+      )}
+      {hasResults && !searchText && (
+        <List.Section title="Browse">
+          <List.Item
+            id="browse-folders-entry"
+            title="Browse Folders"
+            icon={{ source: Icon.Folder, tintColor: Color.Blue }}
+            accessories={[{ text: "Open the folder browser" }]}
+            actions={
+              <ActionPanel>
+                {browseFoldersAction}
+                {toggleArchivedAction}
+              </ActionPanel>
+            }
+          />
+        </List.Section>
+      )}
       {!isLoading && !hasResults && (
         <List.EmptyView
           title={focusName ? `No workflows in "${focusName}"` : "No results"}
@@ -156,6 +301,25 @@ export default function SearchWorkflows() {
               : "Check your n8n instance URL and API key in extension preferences."
           }
           icon={Icon.MagnifyingGlass}
+          actions={
+            <ActionPanel>
+              {browseFoldersAction}
+              {pinnedFolder.pinnedFolderId && (
+                <Action
+                  title="Exit Folder Focus"
+                  icon={Icon.XMarkCircle}
+                  onAction={() => pinnedFolder.unpinFolder()}
+                />
+              )}
+              <Action
+                title="Refresh"
+                icon={Icon.ArrowClockwise}
+                shortcut={{ modifiers: ["cmd"], key: "r" }}
+                onAction={sync.resync}
+              />
+              {toggleArchivedAction}
+            </ActionPanel>
+          }
         />
       )}
       {showWorkflows && pinnedRows.length > 0 && (
@@ -170,6 +334,7 @@ export default function SearchWorkflows() {
               onRefresh={sync.resync}
               focusedFolderName={focusName}
               onUnfocusFolder={unfocus}
+              archivedToggle={toggleArchivedAction}
             />
           ))}
         </List.Section>
@@ -186,6 +351,7 @@ export default function SearchWorkflows() {
               onRefresh={sync.resync}
               focusedFolderName={focusName}
               onUnfocusFolder={unfocus}
+              archivedToggle={toggleArchivedAction}
             />
           ))}
         </List.Section>
@@ -205,11 +371,12 @@ export default function SearchWorkflows() {
               onRefresh={sync.resync}
               focusedFolderName={focusName}
               onUnfocusFolder={unfocus}
+              archivedToggle={toggleArchivedAction}
             />
           ))}
         </List.Section>
       )}
-      {showFolders && (
+      {showFolders && workflowsReady && (
         <List.Section title="Folders" subtitle={String(folderRows.length)}>
           {folderRows.map((row) => (
             <FolderListItem

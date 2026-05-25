@@ -44,6 +44,10 @@ export interface RawExecution {
   workflowId: string;
 }
 
+export interface RawExecutionDetail extends RawExecution {
+  data?: unknown;
+}
+
 export interface ListResponse<T> {
   data: T[];
   nextCursor: string | null;

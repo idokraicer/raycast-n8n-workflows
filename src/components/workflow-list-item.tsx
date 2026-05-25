@@ -9,7 +9,7 @@ import {
   showToast,
   Toast,
 } from "@raycast/api";
-import { memo } from "react";
+import { memo, ReactNode } from "react";
 import { WorkflowRow } from "../catalog/types.js";
 import { ExecutionsView } from "./executions-view.js";
 
@@ -21,6 +21,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onRefresh,
   focusedFolderName,
   onUnfocusFolder,
+  archivedToggle,
 }: {
   workflow: WorkflowRow;
   isPinned: boolean;
@@ -29,6 +30,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onRefresh: () => void;
   focusedFolderName?: string;
   onUnfocusFolder?: () => void;
+  archivedToggle?: ReactNode;
 }) {
   const webhook = workflow.webhooks[0];
 
@@ -74,6 +76,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
 
   return (
     <List.Item
+      id={workflow.id}
       title={workflow.name || "(untitled workflow)"}
       subtitle={workflow.folderName ?? workflow.id}
       keywords={webhook ? [webhook.path] : undefined}
@@ -126,6 +129,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
             shortcut={{ modifiers: ["cmd"], key: "r" }}
             onAction={onRefresh}
           />
+          {archivedToggle}
         </ActionPanel>
       }
     />

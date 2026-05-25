@@ -79,10 +79,18 @@ afterAll(() => {
 });
 
 describe("searchWorkflowRows", () => {
-  it("returns all rows with no filter", async () => {
+  it("hides archived rows by default", async () => {
     const result = await searchWorkflowRows(workflowsPath, {});
+    expect(result.totalCount).toBe(2);
+    expect(result.rows.map((r) => r.id)).not.toContain("3");
+  });
+
+  it("includes archived rows when showArchived is set", async () => {
+    const result = await searchWorkflowRows(workflowsPath, {
+      showArchived: true,
+    });
     expect(result.totalCount).toBe(3);
-    expect(result.rows).toHaveLength(3);
+    expect(result.rows.map((r) => r.id)).toContain("3");
   });
 
   it("filters by query against name", async () => {
@@ -106,6 +114,7 @@ describe("searchWorkflowRows", () => {
 
   it("paginates with offset and limit", async () => {
     const result = await searchWorkflowRows(workflowsPath, {
+      showArchived: true,
       offset: 1,
       limit: 1,
     });

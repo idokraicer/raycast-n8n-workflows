@@ -33,6 +33,7 @@ export interface CatalogManifest {
   workflowCount: number;
   folderCount: number;
   foldersAvailable: boolean;
+  folderSyncError?: string;
 }
 
 export type WorkflowStatusFilter = "all" | "active" | "archived";
@@ -43,6 +44,7 @@ export interface WorkflowSearchParams {
   tag?: string;
   folderIds?: string[];
   visits?: Record<string, number[]>;
+  showArchived?: boolean;
   limit?: number;
   offset?: number;
 }

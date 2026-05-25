@@ -136,6 +136,7 @@ async function runSync(): Promise<void> {
     );
 
     let foldersAvailable = false;
+    let folderSyncError: string | undefined;
     const credentials = getInternalCredentials();
     if (credentials) {
       try {
@@ -151,10 +152,18 @@ async function runSync(): Promise<void> {
           row.folderName = folder?.folderName ?? null;
         }
         foldersAvailable = folderMap.size > 0;
-      } catch {
-        // Internal API unavailable (bad credentials, n8n upgrade, offline).
+        if (!foldersAvailable) {
+          folderSyncError =
+            "Logged in to the internal API but no workflows reported a folder.";
+        }
+      } catch (error) {
+        // Internal API failed (bad credentials, n8n upgrade, offline).
         // Folder filtering stays off; all public-API features are unaffected.
+        folderSyncError =
+          error instanceof Error ? error.message : String(error);
       }
+    } else {
+      folderSyncError = "No n8n login email/password set in preferences.";
     }
 
     const folderRows: FolderRow[] = [];
@@ -177,6 +186,7 @@ async function runSync(): Promise<void> {
       workflowCount: workflowRows.length,
       folderCount: folderRows.length,
       foldersAvailable,
+      folderSyncError,
     };
     writeManifestAtomic(manifest);
   } finally {
@@ -186,13 +196,17 @@ async function runSync(): Promise<void> {
 
 export async function syncCatalog(
   options: { force?: boolean } = {},
-): Promise<void> {
-  if (!options.force && isCatalogFresh()) return;
-  if (inFlight) return inFlight;
+): Promise<boolean> {
+  if (!options.force && isCatalogFresh()) return false;
+  if (inFlight) {
+    await inFlight;
+    return true;
+  }
   inFlight = runSync().finally(() => {
     inFlight = null;
   });
-  return inFlight;
+  await inFlight;
+  return true;
 }
 
 export function catalogExists(): boolean {

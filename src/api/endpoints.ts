@@ -44,6 +44,7 @@ export function fetchExecutions(
     status?: string;
     cursor?: string;
     limit?: number;
+    includeData?: boolean;
   },
 ): Promise<ListResponse<RawExecution>> {
   return client.request<ListResponse<RawExecution>>("/executions", {
@@ -51,5 +52,6 @@ export function fetchExecutions(
     workflowId: params.workflowId,
     status: params.status,
     cursor: params.cursor,
+    includeData: params.includeData ? "true" : undefined,
   });
 }

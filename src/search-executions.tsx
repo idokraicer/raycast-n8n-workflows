@@ -67,7 +67,7 @@ export default function SearchExecutions() {
       />
       {(executions.data ?? []).map((execution) => {
         const meta = statusMeta(execution.status);
-        const workflow = workflowMap.data?.get(execution.workflowId);
+        const workflow = workflowMap.data?.[execution.workflowId];
         const workflowName = workflow?.name || execution.workflowId;
         const duration = formatDuration(
           execution.startedAt,
@@ -80,6 +80,7 @@ export default function SearchExecutions() {
         return (
           <List.Item
             key={execution.id}
+            id={execution.id}
             title={workflowName}
             subtitle={formatTimestamp(execution.startedAt)}
             icon={{ source: meta.icon, tintColor: meta.color }}

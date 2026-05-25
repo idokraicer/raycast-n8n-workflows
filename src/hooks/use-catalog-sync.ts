@@ -18,8 +18,8 @@ export function useCatalogSync(): CatalogSync {
     runningRef.current = true;
     setIsSyncing(true);
     try {
-      await syncCatalog({ force });
-      setSyncToken(Date.now());
+      const didSync = await syncCatalog({ force });
+      if (didSync) setSyncToken(Date.now());
     } catch (error) {
       await showToast({
         style: Toast.Style.Failure,
