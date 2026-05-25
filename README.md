@@ -38,20 +38,22 @@ Store. You clone it, build it, and import it into Raycast via `ray develop`.
 ## Install
 
 ```bash
-git clone https://github.com/<your-fork>/raycast-n8n-workflows.git
+git clone https://github.com/idokraicer/raycast-n8n-workflows.git
 cd raycast-n8n-workflows
 bun install
 bun run dev
 ```
 
-`bun run dev` runs `ray develop`, which builds the extension and registers it
-with Raycast. Leave it running while you use the extension — it hot-reloads on
-file changes. To stop developing without uninstalling, hit `Ctrl+C` and the
-commands stay available in Raycast until you remove the extension from
-Raycast's preferences.
+`bun run dev` runs `ray develop`, which builds the extension and **registers
+it with Raycast**. Once Raycast shows the **Search n8n Workflows** commands in
+its root search, you can hit `Ctrl+C` to stop the dev server — the extension
+stays installed and Raycast will launch it on demand. You don't need the dev
+server running to use the extension day-to-day; only restart it if you pull
+updates and want to rebuild, or if you're editing the source and want
+hot-reload.
 
-For a one-off build without dev mode, use `bun run build` (or `ray build`) and
-the extension stays installed until you remove it.
+To remove the extension entirely, open Raycast → Extensions → **Search n8n
+Workflows** → uninstall.
 
 ## Setup
 
