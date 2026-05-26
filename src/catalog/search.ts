@@ -80,6 +80,15 @@ function folderSearchText(row: FolderRow): string {
     .toLowerCase();
 }
 
+function folderMatchRank(row: FolderRow, query: string): number {
+  if (!query) return 3;
+  const name = row.name.toLowerCase();
+  if (name === query) return 0;
+  if (name.startsWith(query)) return 1;
+  if (name.includes(query)) return 2;
+  return 3;
+}
+
 export async function searchFolderRows(
   filePath: string,
   params: FolderSearchParams,
@@ -87,14 +96,25 @@ export async function searchFolderRows(
   const query = (params.query ?? "").trim().toLowerCase();
   const offset = params.offset ?? 0;
   const limit = params.limit ?? DEFAULT_PAGE_SIZE;
-  const rows: FolderRow[] = [];
-  let matched = 0;
+  const matched: FolderRow[] = [];
   for await (const row of streamJsonl<FolderRow>(filePath)) {
     if (query && !folderSearchText(row).includes(query)) continue;
-    if (matched >= offset && rows.length < limit) rows.push(row);
-    matched++;
+    matched.push(row);
   }
-  return { rows, hasMore: offset + rows.length < matched, totalCount: matched };
+  if (query) {
+    matched.sort((a, b) => {
+      const rankDelta = folderMatchRank(a, query) - folderMatchRank(b, query);
+      if (rankDelta !== 0) return rankDelta;
+      const depthDelta = a.path.length - b.path.length;
+      if (depthDelta !== 0) return depthDelta;
+      return a.name.localeCompare(b.name);
+    });
+  }
+  return {
+    rows: matched.slice(offset, offset + limit),
+    hasMore: offset + limit < matched.length,
+    totalCount: matched.length,
+  };
 }
 
 export async function collectAllFolderRows(

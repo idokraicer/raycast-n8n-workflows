@@ -19,8 +19,6 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onTogglePin,
   onVisit,
   onRefresh,
-  focusedFolderName,
-  onUnfocusFolder,
   archivedToggle,
 }: {
   workflow: WorkflowRow;
@@ -28,8 +26,6 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onTogglePin: () => void;
   onVisit: () => void;
   onRefresh: () => void;
-  focusedFolderName?: string;
-  onUnfocusFolder?: () => void;
   archivedToggle?: ReactNode;
 }) {
   const webhook = workflow.webhooks[0];
@@ -102,14 +98,6 @@ export const WorkflowListItem = memo(function WorkflowListItem({
             shortcut={Keyboard.Shortcut.Common.Pin}
             onAction={onTogglePin}
           />
-          {onUnfocusFolder && (
-            <Action
-              title={`Exit Folder Focus${focusedFolderName ? ` (${focusedFolderName})` : ""}`}
-              icon={Icon.XMarkCircle}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
-              onAction={onUnfocusFolder}
-            />
-          )}
           <Action.CopyToClipboard
             title="Copy Workflow URL"
             content={workflow.url}
