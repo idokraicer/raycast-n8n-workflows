@@ -25,16 +25,16 @@
     {
       "name": "instanceUrl",
       "title": "n8n Instance URL",
-      "description": "Your n8n instance base URL, e.g. https://n8n.example.com",
+      "description": "Your n8n instance base URL, e.g. https://n8n.example.com. Leave blank to read from ~/.config/raycast-n8n-workflows/credentials.json.",
       "type": "textfield",
-      "required": true
+      "required": false
     },
     {
       "name": "apiKey",
       "title": "API Key",
-      "description": "Your n8n public API key (Settings > n8n API)",
+      "description": "Your n8n public API key (Settings > n8n API). Leave blank to read from ~/.config/raycast-n8n-workflows/credentials.json.",
       "type": "password",
-      "required": true
+      "required": false
     },
     {
       "name": "n8nEmail",
