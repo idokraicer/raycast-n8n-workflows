@@ -27,6 +27,30 @@ beforeEach(async () => {
 });
 
 describe("N8nInternalClient session reuse", () => {
+  it("generates a browser id when the crypto global is unavailable", async () => {
+    vi.stubGlobal("crypto", undefined);
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("/rest/login")) {
+        return fakeResponse({
+          setCookie: ["n8n-auth=TOKEN; Path=/; HttpOnly"],
+        });
+      }
+      return fakeResponse({ body: { count: 0, data: [] } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const client = new N8nInternalClient("https://n8n.test", "e@e.com", "pw");
+    await client.fetchFolderChildren("proj", "0");
+
+    const loginCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes("/rest/login"),
+    );
+    expect(loginCall?.[1]?.headers).toMatchObject({
+      "browser-id": expect.any(String),
+    });
+  });
+
   it("logs in once and reuses the persisted cookie across instances", async () => {
     let loginCount = 0;
     const fetchMock = vi.fn(async (url: string) => {

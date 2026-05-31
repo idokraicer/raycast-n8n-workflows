@@ -1,4 +1,5 @@
 import { LocalStorage } from "@raycast/api";
+import { randomUUID } from "node:crypto";
 
 const BROWSER_ID_STORAGE_KEY = "n8n-internal-browser-id";
 const AUTH_COOKIE_STORAGE_KEY = "n8n-internal-auth-cookie";
@@ -49,7 +50,7 @@ export class N8nInternalClient {
     if (this.browserId) return this.browserId;
     let id = await LocalStorage.getItem<string>(BROWSER_ID_STORAGE_KEY);
     if (!id) {
-      id = crypto.randomUUID();
+      id = randomUUID();
       await LocalStorage.setItem(BROWSER_ID_STORAGE_KEY, id);
     }
     this.browserId = id;
