@@ -123,8 +123,7 @@ export function FolderBrowser({
   }
 
   const clearFocus = onClearFocus ?? (() => void focusState.clearFocus());
-  const setFocus =
-    onSetFocus ?? ((id: string) => void focusState.setFocus(id));
+  const setFocus = onSetFocus ?? ((id: string) => void focusState.setFocus(id));
 
   const focusActions = (
     <>
@@ -297,36 +296,34 @@ export function FolderBrowser({
           </ActionPanel>
         }
       />
-      {isSearching &&
-        folderOnly &&
-        "root".startsWith(query.toLowerCase()) && (
-          <List.Section title="Special">
-            <List.Item
-              id="__root__"
-              title="Root (All Folders)"
-              icon={{ source: Icon.House, tintColor: Color.Blue }}
-              accessories={[{ text: "Top-level browse" }]}
-              actions={
-                <ActionPanel>
-                  <Action
-                    title="Open Root"
-                    icon={Icon.ArrowRight}
-                    onAction={() => pushFolder("0", "All Folders", [])}
-                  />
-                  <Action
-                    title="Focus on Root"
-                    icon={Icon.Eye}
-                    shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
-                    onAction={clearFocus}
-                  />
-                  {navActions}
-                  {refreshAction}
-                  {toggleArchivedAction}
-                </ActionPanel>
-              }
-            />
-          </List.Section>
-        )}
+      {isSearching && folderOnly && "root".startsWith(query.toLowerCase()) && (
+        <List.Section title="Special">
+          <List.Item
+            id="__root__"
+            title="Root (All Folders)"
+            icon={{ source: Icon.House, tintColor: Color.Blue }}
+            accessories={[{ text: "Top-level browse" }]}
+            actions={
+              <ActionPanel>
+                <Action
+                  title="Open Root"
+                  icon={Icon.ArrowRight}
+                  onAction={() => pushFolder("0", "All Folders", [])}
+                />
+                <Action
+                  title="Focus on Root"
+                  icon={Icon.Eye}
+                  shortcut={{ modifiers: ["cmd", "shift"], key: "f" }}
+                  onAction={clearFocus}
+                />
+                {navActions}
+                {refreshAction}
+                {toggleArchivedAction}
+              </ActionPanel>
+            }
+          />
+        </List.Section>
+      )}
       {isSearching && folderOnly && folderSearchResults.length > 0 && (
         <List.Section
           title="Folders"

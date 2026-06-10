@@ -41,10 +41,7 @@ function pick(prefValue: string | undefined, fileValue: string | undefined) {
 
 let mirroredThisSession = false;
 
-function mirrorPrefsToFile(
-  prefs: N8nPreferences,
-  file: FileCredentials,
-): void {
+function mirrorPrefsToFile(prefs: N8nPreferences, file: FileCredentials): void {
   if (mirroredThisSession) return;
   mirroredThisSession = true;
 
