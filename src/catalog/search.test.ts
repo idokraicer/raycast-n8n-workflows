@@ -134,6 +134,12 @@ describe("searchWorkflowRows", () => {
     });
     expect(result.rows.every((r) => r.folderId === "fX")).toBe(true);
   });
+
+  it("matches via Hebrew-layout transliteration of the query", async () => {
+    // "דשךקד" typed on a Hebrew keyboard layout is "sales" on QWERTY
+    const result = await searchWorkflowRows(workflowsPath, { query: "דשךקד" });
+    expect(result.rows.map((r) => r.id)).toEqual(["1"]);
+  });
 });
 
 describe("searchFolderRows", () => {
@@ -146,6 +152,12 @@ describe("searchFolderRows", () => {
 
   it("matches a folder by name", async () => {
     const result = await searchFolderRows(foldersPath, { query: "tools" });
+    expect(result.rows.map((r) => r.id)).toEqual(["f1"]);
+  });
+
+  it("matches a folder via Hebrew-layout transliteration of the query", async () => {
+    // "אםםךד" typed on a Hebrew keyboard layout is "tools" on QWERTY
+    const result = await searchFolderRows(foldersPath, { query: "אםםךד" });
     expect(result.rows.map((r) => r.id)).toEqual(["f1"]);
   });
 });

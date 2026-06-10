@@ -1,4 +1,5 @@
 import { smartScore } from "../utils/frecency.js";
+import { queryVariants } from "../utils/transliteration.js";
 import { streamJsonl } from "./jsonl.js";
 import {
   FolderRow,
@@ -25,7 +26,7 @@ function workflowSearchText(row: WorkflowRow): string {
 function workflowMatches(
   row: WorkflowRow,
   params: WorkflowSearchParams,
-  query: string,
+  queries: string[],
   folderIds: Set<string> | null,
 ): boolean {
   if (params.status === "active" && (!row.active || row.isArchived))
@@ -36,7 +37,10 @@ function workflowMatches(
   if (params.tag && !row.tags.includes(params.tag)) return false;
   if (folderIds && (!row.folderId || !folderIds.has(row.folderId)))
     return false;
-  if (query && !workflowSearchText(row).includes(query)) return false;
+  if (queries.length > 0) {
+    const text = workflowSearchText(row);
+    if (!queries.some((q) => text.includes(q))) return false;
+  }
   return true;
 }
 
@@ -44,7 +48,7 @@ export async function searchWorkflowRows(
   filePath: string,
   params: WorkflowSearchParams,
 ): Promise<PagedResult<WorkflowRow>> {
-  const query = (params.query ?? "").trim().toLowerCase();
+  const queries = queryVariants((params.query ?? "").trim().toLowerCase());
   const folderIds = params.folderIds ? new Set(params.folderIds) : null;
   const visits = params.visits ?? {};
   const offset = params.offset ?? 0;
@@ -53,7 +57,7 @@ export async function searchWorkflowRows(
 
   const matched: WorkflowRow[] = [];
   for await (const row of streamJsonl<WorkflowRow>(filePath)) {
-    if (workflowMatches(row, params, query, folderIds)) matched.push(row);
+    if (workflowMatches(row, params, queries, folderIds)) matched.push(row);
   }
 
   matched.sort((a, b) => {
@@ -80,30 +84,37 @@ function folderSearchText(row: FolderRow): string {
     .toLowerCase();
 }
 
-function folderMatchRank(row: FolderRow, query: string): number {
-  if (!query) return 3;
+function folderMatchRank(row: FolderRow, queries: string[]): number {
+  if (queries.length === 0) return 3;
   const name = row.name.toLowerCase();
-  if (name === query) return 0;
-  if (name.startsWith(query)) return 1;
-  if (name.includes(query)) return 2;
-  return 3;
+  let rank = 3;
+  for (const query of queries) {
+    if (name === query) rank = Math.min(rank, 0);
+    else if (name.startsWith(query)) rank = Math.min(rank, 1);
+    else if (name.includes(query)) rank = Math.min(rank, 2);
+  }
+  return rank;
 }
 
 export async function searchFolderRows(
   filePath: string,
   params: FolderSearchParams,
 ): Promise<PagedResult<FolderRow>> {
-  const query = (params.query ?? "").trim().toLowerCase();
+  const queries = queryVariants((params.query ?? "").trim().toLowerCase());
   const offset = params.offset ?? 0;
   const limit = params.limit ?? DEFAULT_PAGE_SIZE;
   const matched: FolderRow[] = [];
   for await (const row of streamJsonl<FolderRow>(filePath)) {
-    if (query && !folderSearchText(row).includes(query)) continue;
+    if (queries.length > 0) {
+      const text = folderSearchText(row);
+      if (!queries.some((q) => text.includes(q))) continue;
+    }
     matched.push(row);
   }
-  if (query) {
+  if (queries.length > 0) {
     matched.sort((a, b) => {
-      const rankDelta = folderMatchRank(a, query) - folderMatchRank(b, query);
+      const rankDelta =
+        folderMatchRank(a, queries) - folderMatchRank(b, queries);
       if (rankDelta !== 0) return rankDelta;
       const depthDelta = a.path.length - b.path.length;
       if (depthDelta !== 0) return depthDelta;

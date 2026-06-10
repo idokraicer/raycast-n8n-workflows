@@ -223,6 +223,20 @@ describe("matchesQuery", () => {
     ).toBe(false);
   });
 
+  it("matches via Hebrew-layout transliteration of the term", () => {
+    // "פשטךםשג" typed on a Hebrew keyboard layout is "payload" on QWERTY
+    expect(
+      matchesQuery(
+        { mode: "any", term: "פשטךםשג" },
+        "meta with payload",
+        undefined,
+      ),
+    ).toBe(true);
+    expect(
+      matchesQuery({ mode: "trigger", term: "פשטךםשג" }, "meta", record),
+    ).toBe(true);
+  });
+
   it("matches everything when the term is empty", () => {
     expect(matchesQuery({ mode: "trigger", term: "" }, "meta", undefined)).toBe(
       true,

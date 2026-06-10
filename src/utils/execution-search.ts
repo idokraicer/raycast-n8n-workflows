@@ -1,3 +1,5 @@
+import { queryVariants } from "./transliteration.js";
+
 export type SearchMode = "any" | "trigger";
 
 export interface ParsedQuery {
@@ -38,14 +40,15 @@ export function matchesQuery(
   record: ExecutionSearchRecord | undefined,
 ): boolean {
   if (!query.term) return true;
+  const terms = queryVariants(query.term);
   const meta = metaText.toLowerCase();
   if (query.mode === "trigger") {
     if (!record) return false;
-    return record.triggerText.includes(query.term);
+    return terms.some((t) => record.triggerText.includes(t));
   }
-  if (meta.includes(query.term)) return true;
+  if (terms.some((t) => meta.includes(t))) return true;
   if (!record) return false;
-  return record.dataText.includes(query.term);
+  return terms.some((t) => record.dataText.includes(t));
 }
 
 /**
