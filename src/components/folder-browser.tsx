@@ -87,6 +87,10 @@ export function FolderBrowser({
   const folderOnly = trimmed.startsWith(">");
   const query = folderOnly ? trimmed.slice(1).trimStart() : trimmed;
   const isSearching = trimmed.length > 0;
+  // Search results get ids tied to the query: Raycast keeps a selected row while
+  // its id stays in the list, so without this the selection stuck on a row picked
+  // earlier in typing (">", ">r", ...) instead of moving to the best match.
+  const resultId = (id: string) => `${id}::${trimmed}`;
   const isRoot = folderId === ROOT_FOLDER_ID;
   const folderRows = allFolders.data ?? [];
 
@@ -343,7 +347,7 @@ export function FolderBrowser({
           {folderSearchResults.map((row) => (
             <List.Item
               key={row.id}
-              id={row.id}
+              id={resultId(row.id)}
               title={row.name}
               subtitle={row.path.length > 1 ? row.path.join(" / ") : undefined}
               keywords={row.path}
@@ -386,6 +390,7 @@ export function FolderBrowser({
             >
               {searchResults.map((row) => (
                 <WorkflowListItem
+                  itemId={resultId(row.id)}
                   key={row.id}
                   workflow={row}
                   isPinned={pinned.pinnedIds.includes(row.id)}

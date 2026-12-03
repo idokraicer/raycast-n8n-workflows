@@ -15,6 +15,7 @@ import { ExecutionsView } from "./executions-view.js";
 
 export const WorkflowListItem = memo(function WorkflowListItem({
   workflow,
+  itemId,
   isPinned,
   onTogglePin,
   onVisit,
@@ -22,6 +23,8 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   extraActions,
 }: {
   workflow: WorkflowRow;
+  /** List item id; defaults to the workflow id. */
+  itemId?: string;
   isPinned: boolean;
   onTogglePin: () => void;
   onVisit: () => void;
@@ -73,7 +76,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
 
   return (
     <List.Item
-      id={workflow.id}
+      id={itemId ?? workflow.id}
       title={workflow.name || "(untitled workflow)"}
       subtitle={workflow.folderName ?? workflow.id}
       keywords={webhook ? [webhook.path] : undefined}
