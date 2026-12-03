@@ -1,7 +1,12 @@
 import { Cache } from "@raycast/api";
+import { isDemoMode } from "../demo/index.js";
 import { ExecutionSearchRecord } from "../utils/execution-search.js";
 
-const cache = new Cache({ capacity: 50_000_000 });
+const cache = new Cache({
+  capacity: 50_000_000,
+  // Keep demo executions out of the real cache.
+  namespace: isDemoMode() ? "demo" : undefined,
+});
 const KEY_PREFIX = "exec-v1:";
 
 interface CachedEntry {

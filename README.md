@@ -154,6 +154,31 @@ src/
 `bun run test` runs Vitest. Add tests next to the file they cover with the
 `.test.ts` suffix; see `src/catalog/search.test.ts` for an example.
 
+### Store screenshots (demo mode)
+
+Demo mode makes every command show made-up workflows, folders and executions
+(`src/demo/fixtures.ts`), with no network calls and no credentials. It only
+turns on in a development build (`ray develop`) **and** when a flag file
+exists, so a Store install can never enter it. Demo data uses its own
+catalog directory (`demo-catalog/`) and cache namespace, so it does not mix
+with your real catalog.
+
+1. Create the flag file:
+
+   ```bash
+   touch ~/Library/Application\ Support/com.raycast.macos/extensions/n8n-workflows/demo-mode
+   ```
+
+2. Run `bun run dev`.
+3. Open each command (Search n8n Workflows, folders, a workflow's executions,
+   Search n8n Executions), press Window Capture (`⌘⇧⌥M`) and choose to save it
+   to the extension's `metadata` folder.
+4. Delete the flag file when you're done:
+
+   ```bash
+   rm ~/Library/Application\ Support/com.raycast.macos/extensions/n8n-workflows/demo-mode
+   ```
+
 ## How it works
 
 - The **public n8n API** is used for workflows, executions, and tags.

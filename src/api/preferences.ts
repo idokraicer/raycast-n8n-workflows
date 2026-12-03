@@ -2,7 +2,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { getPreferenceValues } from "@raycast/api";
+import {
+  createDemoFetch,
+  DEMO_INSTANCE_URL,
+  isDemoMode,
+} from "../demo/index.js";
 import { N8nClient } from "./client.js";
+import { N8nInternalClient } from "./internal-client.js";
 import { N8nPreferences } from "./types.js";
 
 const CREDENTIALS_FILE = join(
@@ -92,12 +98,20 @@ function missingCredentialsError(field: string): Error {
 }
 
 export function getInstanceUrl(): string {
+  if (isDemoMode()) return DEMO_INSTANCE_URL;
   const url = resolvedPrefs().instanceUrl;
   if (!url) throw missingCredentialsError("n8n instance URL");
   return url.replace(/\/+$/, "");
 }
 
 export function getClient(): N8nClient {
+  if (isDemoMode()) {
+    return new N8nClient({
+      baseUrl: DEMO_INSTANCE_URL,
+      apiKey: "demo",
+      fetchImpl: createDemoFetch(),
+    });
+  }
   const { instanceUrl, apiKey } = resolvedPrefs();
   if (!instanceUrl) throw missingCredentialsError("n8n instance URL");
   if (!apiKey) throw missingCredentialsError("n8n API key");
@@ -110,7 +124,27 @@ export interface InternalCredentials {
 }
 
 export function getInternalCredentials(): InternalCredentials | null {
+  if (isDemoMode()) return { email: "demo@example.com", password: "demo" };
   const { n8nEmail, n8nPassword } = resolvedPrefs();
   if (!n8nEmail || !n8nPassword) return null;
   return { email: n8nEmail, password: n8nPassword };
+}
+
+/** Internal (/rest) API client, or null when no n8n login is configured. */
+export function getInternalClient(): N8nInternalClient | null {
+  const credentials = getInternalCredentials();
+  if (!credentials) return null;
+  if (isDemoMode()) {
+    return new N8nInternalClient(
+      DEMO_INSTANCE_URL,
+      credentials.email,
+      credentials.password,
+      { fetchImpl: createDemoFetch(), storageKeyPrefix: "demo:" },
+    );
+  }
+  return new N8nInternalClient(
+    getInstanceUrl(),
+    credentials.email,
+    credentials.password,
+  );
 }

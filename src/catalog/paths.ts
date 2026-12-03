@@ -7,9 +7,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { isDemoMode } from "../demo/index.js";
 import { CatalogManifest } from "./types.js";
 
-const CATALOG_DIR = join(environment.supportPath, "catalog");
+// Demo mode gets its own directory so fake data never mixes with a real catalog.
+const CATALOG_DIR = join(
+  environment.supportPath,
+  isDemoMode() ? "demo-catalog" : "catalog",
+);
 
 export const catalogPaths = {
   dir: CATALOG_DIR,
