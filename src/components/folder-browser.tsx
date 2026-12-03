@@ -142,9 +142,17 @@ export function FolderBrowser({
     );
   }
 
-  /** Back to the command's first view (the home folder), not Raycast's root. */
+  /**
+   * Back to the command's first view (the home folder), not Raycast's root. In the
+   * first view itself it clears the search, so it always lands on the plain home list.
+   */
   function goHome() {
-    for (let i = 0; i < popsToHome(depth); i++) pop();
+    const pops = popsToHome(depth);
+    if (pops === 0) {
+      setSearchText("");
+      return;
+    }
+    for (let i = 0; i < pops; i++) pop();
   }
 
   /** Focus changes the home folder, which is the first view, so show it. */
@@ -205,18 +213,12 @@ export function FolderBrowser({
           }}
         />
       )}
-      {depth > 0 && (
-        <Action
-          title={
-            focusedId !== null
-              ? `Go Home (${focusedName})`
-              : "Go to All Folders"
-          }
-          icon={Icon.House}
-          shortcut={{ modifiers: ["cmd", "shift"], key: "h" }}
-          onAction={goHome}
-        />
-      )}
+      <Action
+        title={`Go Home (${focusedId !== null ? focusedName : "All Folders"})`}
+        icon={Icon.House}
+        shortcut={{ modifiers: ["cmd", "shift"], key: "h" }}
+        onAction={goHome}
+      />
       {focusedId !== null && !isRoot && (
         <Action
           title="Browse All Folders"
@@ -263,6 +265,7 @@ export function FolderBrowser({
           ? 'Search all workflows ("> name" for folders)...'
           : `Search in "${folderName}" and subfolders ("> name" for folders)...`
       }
+      searchText={searchText}
       onSearchTextChange={setSearchText}
       filtering={false}
       throttle
