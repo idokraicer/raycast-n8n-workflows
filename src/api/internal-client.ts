@@ -34,24 +34,39 @@ export interface FolderChildren {
 
 const PAGE_SIZE = 100;
 
+export interface InternalClientOptions {
+  fetchImpl?: typeof fetch;
+  /** Prefix for LocalStorage keys, so a demo session never touches the real one. */
+  storageKeyPrefix?: string;
+}
+
 export class N8nInternalClient {
   private cookie: string | null = null;
   private cookieLoaded = false;
   private browserId: string | null = null;
   private loginInFlight: Promise<void> | null = null;
+  private readonly fetchImpl: typeof fetch;
+  private readonly browserIdKey: string;
+  private readonly authCookieKey: string;
 
   constructor(
     private readonly baseUrl: string,
     private readonly email: string,
     private readonly password: string,
-  ) {}
+    options: InternalClientOptions = {},
+  ) {
+    this.fetchImpl = options.fetchImpl ?? ((...args) => fetch(...args));
+    const prefix = options.storageKeyPrefix ?? "";
+    this.browserIdKey = `${prefix}${BROWSER_ID_STORAGE_KEY}`;
+    this.authCookieKey = `${prefix}${AUTH_COOKIE_STORAGE_KEY}`;
+  }
 
   private async getBrowserId(): Promise<string> {
     if (this.browserId) return this.browserId;
-    let id = await LocalStorage.getItem<string>(BROWSER_ID_STORAGE_KEY);
+    let id = await LocalStorage.getItem<string>(this.browserIdKey);
     if (!id) {
       id = randomUUID();
-      await LocalStorage.setItem(BROWSER_ID_STORAGE_KEY, id);
+      await LocalStorage.setItem(this.browserIdKey, id);
     }
     this.browserId = id;
     return id;
@@ -63,7 +78,7 @@ export class N8nInternalClient {
     if (!this.cookieLoaded) {
       this.cookieLoaded = true;
       this.cookie =
-        (await LocalStorage.getItem<string>(AUTH_COOKIE_STORAGE_KEY)) ?? null;
+        (await LocalStorage.getItem<string>(this.authCookieKey)) ?? null;
     }
     return this.cookie;
   }
@@ -71,7 +86,7 @@ export class N8nInternalClient {
   private async clearCookie(): Promise<void> {
     this.cookie = null;
     this.cookieLoaded = true;
-    await LocalStorage.removeItem(AUTH_COOKIE_STORAGE_KEY);
+    await LocalStorage.removeItem(this.authCookieKey);
   }
 
   /**
@@ -89,7 +104,7 @@ export class N8nInternalClient {
 
   private async performLogin(): Promise<void> {
     const browserId = await this.getBrowserId();
-    const response = await fetch(`${this.baseUrl}/rest/login`, {
+    const response = await this.fetchImpl(`${this.baseUrl}/rest/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "browser-id": browserId },
       body: JSON.stringify({
@@ -113,7 +128,7 @@ export class N8nInternalClient {
     this.cookieLoaded = true;
     // Persisted so hot reloads and other call sites reuse the session
     // instead of re-logging in, which n8n rate-limits (HTTP 429).
-    await LocalStorage.setItem(AUTH_COOKIE_STORAGE_KEY, authCookie);
+    await LocalStorage.setItem(this.authCookieKey, authCookie);
   }
 
   private async restGet<T>(path: string): Promise<T> {
@@ -125,7 +140,7 @@ export class N8nInternalClient {
     const browserId = await this.getBrowserId();
 
     const send = (authCookie: string | null) =>
-      fetch(`${this.baseUrl}${path}`, {
+      this.fetchImpl(`${this.baseUrl}${path}`, {
         headers: {
           Accept: "application/json",
           "browser-id": browserId,

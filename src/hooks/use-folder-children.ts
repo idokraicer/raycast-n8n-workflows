@@ -1,6 +1,6 @@
 import { useCachedPromise } from "@raycast/utils";
-import { FolderChild, N8nInternalClient } from "../api/internal-client.js";
-import { getInstanceUrl, getInternalCredentials } from "../api/preferences.js";
+import { FolderChild } from "../api/internal-client.js";
+import { getInternalClient } from "../api/preferences.js";
 import { getWorkflowMap } from "../catalog/service.js";
 import { WorkflowRow } from "../catalog/types.js";
 
@@ -24,17 +24,12 @@ export function useFolderChildren(args: {
     ): Promise<FolderContents> => {
       void token;
       if (!projectId) return { folders: [], workflows: [] };
-      const credentials = getInternalCredentials();
-      if (!credentials) {
+      const client = getInternalClient();
+      if (!client) {
         throw new Error(
           "Add your n8n login email and password in preferences to browse folders.",
         );
       }
-      const client = new N8nInternalClient(
-        getInstanceUrl(),
-        credentials.email,
-        credentials.password,
-      );
       const [children, workflowMap] = await Promise.all([
         client.fetchFolderChildren(projectId, folderId),
         getWorkflowMap(),

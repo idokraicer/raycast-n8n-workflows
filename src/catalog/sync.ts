@@ -3,9 +3,8 @@ import { fetchAllWorkflows, fetchProjectFolders } from "../api/endpoints.js";
 import {
   getClient,
   getInstanceUrl,
-  getInternalCredentials,
+  getInternalClient,
 } from "../api/preferences.js";
-import { N8nInternalClient } from "../api/internal-client.js";
 import { RawFolder, RawWorkflow } from "../api/types.js";
 import { buildFolderUrl, buildWorkflowUrl } from "../utils/url.js";
 import { extractWebhooks } from "../utils/webhooks.js";
@@ -137,14 +136,9 @@ async function runSync(): Promise<void> {
 
     let foldersAvailable = false;
     let folderSyncError: string | undefined;
-    const credentials = getInternalCredentials();
-    if (credentials) {
+    const internal = getInternalClient();
+    if (internal) {
       try {
-        const internal = new N8nInternalClient(
-          baseUrl,
-          credentials.email,
-          credentials.password,
-        );
         const folderMap = await internal.fetchWorkflowFolderMap();
         for (const row of workflowRows) {
           const folder = folderMap.get(row.id);
