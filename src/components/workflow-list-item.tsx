@@ -19,14 +19,15 @@ export const WorkflowListItem = memo(function WorkflowListItem({
   onTogglePin,
   onVisit,
   onRefresh,
-  archivedToggle,
+  extraActions,
 }: {
   workflow: WorkflowRow;
   isPinned: boolean;
   onTogglePin: () => void;
   onVisit: () => void;
   onRefresh: () => void;
-  archivedToggle?: ReactNode;
+  /** Folder focus and navigation actions from the surrounding view. */
+  extraActions?: ReactNode;
 }) {
   const webhook = workflow.webhooks[0];
 
@@ -117,7 +118,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
             shortcut={{ modifiers: ["cmd"], key: "r" }}
             onAction={onRefresh}
           />
-          {archivedToggle}
+          {extraActions}
         </ActionPanel>
       }
     />
