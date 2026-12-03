@@ -1,5 +1,5 @@
 import { existsSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { fetchAllWorkflows, fetchProjectFolders } from "../api/endpoints.js";
+import { fetchProjectFolders, forEachWorkflowPage } from "../api/endpoints.js";
 import {
   getClient,
   getInstanceUrl,
@@ -83,16 +83,6 @@ function buildFolderRows(
   });
 }
 
-function distinctProjectIds(workflows: RawWorkflow[]): string[] {
-  const ids = new Set<string>();
-  for (const workflow of workflows) {
-    for (const entry of workflow.shared ?? []) {
-      if (entry.projectId) ids.add(entry.projectId);
-    }
-  }
-  return [...ids];
-}
-
 function isCatalogFresh(): boolean {
   const manifest = readManifest();
   if (!manifest) return false;
@@ -129,10 +119,18 @@ async function runSync(): Promise<void> {
     const client = getClient();
     const baseUrl = getInstanceUrl();
 
-    const rawWorkflows = await fetchAllWorkflows(client);
-    const workflowRows = rawWorkflows.map((workflow) =>
-      projectWorkflow(workflow, baseUrl),
-    );
+    // Reduce each page to catalog rows right away: the raw workflows carry every
+    // node and would exceed Raycast's 100 MB heap if collected first.
+    const workflowRows: WorkflowRow[] = [];
+    const projectIds = new Set<string>();
+    await forEachWorkflowPage(client, (page) => {
+      for (const workflow of page) {
+        workflowRows.push(projectWorkflow(workflow, baseUrl));
+        for (const entry of workflow.shared ?? []) {
+          if (entry.projectId) projectIds.add(entry.projectId);
+        }
+      }
+    });
 
     let foldersAvailable = false;
     let folderSyncError: string | undefined;
@@ -161,7 +159,7 @@ async function runSync(): Promise<void> {
     }
 
     const folderRows: FolderRow[] = [];
-    for (const projectId of distinctProjectIds(rawWorkflows)) {
+    for (const projectId of projectIds) {
       try {
         const rawFolders = await fetchProjectFolders(client, projectId);
         folderRows.push(...buildFolderRows(rawFolders, baseUrl));
