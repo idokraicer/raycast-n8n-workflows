@@ -30,7 +30,8 @@ describe("N8nInternalClient session reuse", () => {
   it("generates a browser id when the crypto global is unavailable", async () => {
     vi.stubGlobal("crypto", undefined);
 
-    const fetchMock = vi.fn(async (url: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- typed so the test can read the init argument
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
       if (url.includes("/rest/login")) {
         return fakeResponse({
           setCookie: ["n8n-auth=TOKEN; Path=/; HttpOnly"],
