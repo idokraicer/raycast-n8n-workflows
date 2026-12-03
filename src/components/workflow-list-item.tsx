@@ -15,18 +15,22 @@ import { ExecutionsView } from "./executions-view.js";
 
 export const WorkflowListItem = memo(function WorkflowListItem({
   workflow,
+  itemId,
   isPinned,
   onTogglePin,
   onVisit,
   onRefresh,
-  archivedToggle,
+  extraActions,
 }: {
   workflow: WorkflowRow;
+  /** List item id; defaults to the workflow id. */
+  itemId?: string;
   isPinned: boolean;
   onTogglePin: () => void;
   onVisit: () => void;
   onRefresh: () => void;
-  archivedToggle?: ReactNode;
+  /** Folder focus and navigation actions from the surrounding view. */
+  extraActions?: ReactNode;
 }) {
   const webhook = workflow.webhooks[0];
 
@@ -72,7 +76,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
 
   return (
     <List.Item
-      id={workflow.id}
+      id={itemId ?? workflow.id}
       title={workflow.name || "(untitled workflow)"}
       subtitle={workflow.folderName ?? workflow.id}
       keywords={webhook ? [webhook.path] : undefined}
@@ -117,7 +121,7 @@ export const WorkflowListItem = memo(function WorkflowListItem({
             shortcut={{ modifiers: ["cmd"], key: "r" }}
             onAction={onRefresh}
           />
-          {archivedToggle}
+          {extraActions}
         </ActionPanel>
       }
     />

@@ -1,9 +1,11 @@
+import { List } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { getPrimaryProjectId } from "./catalog/service.js";
 import { FolderBrowser } from "./components/folder-browser.js";
 import { useAllFolders } from "./hooks/use-catalog-search.js";
 import { useCatalogSync } from "./hooks/use-catalog-sync.js";
 import { useFocusedFolder } from "./hooks/use-focused-folder.js";
+import { resolveHome } from "./navigation/folder-nav.js";
 
 export default function SearchWorkflows() {
   const sync = useCatalogSync();
@@ -17,35 +19,34 @@ export default function SearchWorkflows() {
     [sync.syncToken],
   );
 
-  const focused = focus.focusedFolderId
-    ? (allFolders.data ?? []).find((f) => f.id === focus.focusedFolderId)
-    : undefined;
+  // The root view is the home folder: the focused folder, or All Folders. Wait for
+  // the focus setting (and the folder list when something is focused) instead of
+  // showing All Folders first and swapping, which reset whatever you had started.
+  const home = resolveHome({
+    focusedId: focus.focusedFolderId,
+    focusLoading: focus.isLoading,
+    folders: allFolders.data,
+  });
 
-  // While we resolve focus + folder metadata, render root as a fallback so the
-  // user sees something. Once focus + folder metadata are ready, render the
-  // focused folder.
-  const folderId = focused?.id ?? "0";
-  const folderName = focused?.name ?? "All Folders";
-  const path = focused?.path ?? [];
+  if (home.kind === "loading") {
+    return <List isLoading searchBarPlaceholder="Search workflows..." />;
+  }
+
+  const homeRow = (allFolders.data ?? []).find((f) => f.id === home.folderId);
 
   return (
     <FolderBrowser
-      key={folderId}
+      key={home.folderId}
       projectId={projectIdQuery.data ?? null}
-      folderId={folderId}
-      folderName={folderName}
-      path={path}
+      folderId={home.folderId}
+      folderName={homeRow?.name ?? "All Folders"}
+      path={homeRow?.path ?? []}
       syncToken={sync.syncToken}
       onRefresh={sync.resync}
-      isPushed={false}
-      isFocusRoot={focused !== undefined}
-      onClearFocus={() => void focus.clearFocus()}
-      onSetFocus={(id) => void focus.setFocus(id)}
+      backFolderId={null}
+      missingFocus={home.missingFocus}
       extraLoading={
-        sync.isSyncing ||
-        projectIdQuery.isLoading ||
-        focus.isLoading ||
-        allFolders.isLoading
+        sync.isSyncing || projectIdQuery.isLoading || allFolders.isLoading
       }
     />
   );

@@ -2,11 +2,12 @@ import { LocalStorage } from "@raycast/api";
 import { beforeEach, describe, expect, it } from "vitest";
 import { N8nClient } from "../api/client.js";
 import {
-  fetchAllWorkflows,
+  forEachWorkflowPage,
   fetchExecutions,
   fetchProjectFolders,
 } from "../api/endpoints.js";
 import { N8nInternalClient } from "../api/internal-client.js";
+import { RawWorkflow } from "../api/types.js";
 import { createDemoFetch } from "./fetch.js";
 import {
   buildDemoExecutions,
@@ -63,7 +64,10 @@ describe("demo fixtures through the real clients", () => {
 
   it("serves workflows and folders through the public API client", async () => {
     const client = demoClient();
-    const workflows = await fetchAllWorkflows(client);
+    const workflows: RawWorkflow[] = [];
+    await forEachWorkflowPage(client, (page) => {
+      workflows.push(...page);
+    });
     expect(workflows.length).toBeGreaterThanOrEqual(15);
     expect(workflows.length).toBeLessThanOrEqual(25);
     expect(workflows.some((w) => w.active)).toBe(true);
